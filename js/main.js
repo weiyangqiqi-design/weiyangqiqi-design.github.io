@@ -778,7 +778,7 @@
       if (!items.length) return;
       index = ((i % items.length) + items.length) % items.length;
       var node = items[index];
-      imgEl.src = node.currentSrc || node.src;
+      imgEl.src = node.getAttribute("data-full") || node.currentSrc || node.src;
       imgEl.alt = node.alt || "";
       titleEl.textContent = node.alt || "";
       counterEl.textContent = (index + 1) + " / " + items.length;
