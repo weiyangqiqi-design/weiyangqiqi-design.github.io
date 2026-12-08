@@ -1,0 +1,25 @@
+# Cloudflare Pages 响应头配置
+# 说明：文件名没有做内容指纹，所以静态资源用「30 天 + 后台重验证」而不是 immutable，
+# 避免换图后老访客长时间看到旧版本。HTML 始终回源校验，保证内容即时更新。
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+
+# 图片 / 视频 / 字体 / PDF：内容基本不变，给较长缓存
+/assets/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# 样式与脚本：改动频率中等，7 天缓存 + 后台重验证
+/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
+
+/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
+
+# HTML 一律不缓存，防止访客看到过期的页面结构
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
