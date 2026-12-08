@@ -266,7 +266,18 @@ button {
      反推后写成内联样式(区间见 js/main.js 的 MIN/MAX),CSS 改动只在 JS 失效时生效。 */
   width: 350px;
   flex: 0 0 350px;
-  background: #0a0a0a;
+  /* 底色必须是纯黑 #000 —— 头像视频的黑边、底部联系方式卡都压在 #000 上,
+     底色一旦抬到 #0a 以上,头图与背景之间就出现一道亮度台阶(分割线),整栏会"断开"。
+     所以纹理只能往"亮侧"叠:assets/bg-sidebar.webp = 512×1024 细砂贴图(52KB,q90),
+     只保留亮侧(一半像素正好是 0 = 纯黑),最大仅比纯黑亮 22 灰阶,远看纯黑、贴近才有沙感。
+     没有加任何渐变/打光(加光就破坏纯黑);纯黑与"看得见的雾"互斥,不要再往雾感走。
+     · 图是按"栏宽 < 512px"横切的一条带子(原 1024² 全幅的 96KB 里,右侧有 3/4 宽永远看不见),
+       横向不重复、纵向 1024 一个周期且无缝 → 体积减半,画面与全幅完全一致。
+       ★ 若以后侧栏会宽过 512px,必须换回 1024² 全幅,否则会在 512px 处露出接缝。
+     · 手机端(≤560px)侧栏压成 96px 高的顶栏,纹理看不出来,直接不加载这张图(见末尾媒体查询)。 */
+  background-color: #000;
+  background-image: url("../assets/bg-sidebar.webp");
+  background-size: 512px 1024px;
   color: var(--text-main);
   /* ★ 第 51 项:底部内边距 32 → 14。侧栏是定高 100vh 的 flex 列,内容一旦超高,
      底部 padding 会原样计入 scrollHeight —— 所以压它等于直接减溢出量(-18px)。 */
@@ -1154,11 +1165,15 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* 右侧背景:按参考图吸色后的**纯色** #222222(原来的极光图已下线,文件仍保留在
-     assets/ 里;想换回图片背景:把下面这行换成
-     background: #222222 url("../assets/aurora-dark-1-calm-fade.webp") center center / cover no-repeat; )
-     .content 自身不滚动(内部 .content__scroll 才滚),背景相对视口固定。 */
-  background: var(--page-bg);
+  /* 右侧背景:做旧霜蚀面(1024² 无缝平铺,贴图把底色烤进灰度 → 均值≈#1F1F1F,比 --page-bg 略沉一档,
+     色相中性不偏蓝青)。做法:振幅谱按半径方位角平均(去方向性、保留频率性格)+ 相位全随机 → 四边严格周期,
+     所以不会有"一竖条一竖条"的条纹感。不加任何渐变/打光(加光就"太白太跳")。
+     · assets/bg-content.webp:q88 编码把 96KB 压到 55KB,标准差 4.82 vs 原始 4.83、低频分量一致 → 肉眼无差;
+       再压到 q85(34KB)时纹理整体减弱约 9%,会显得比定稿淡,别踩这个档。
+     · 换档请同步 background-size(本组固定 1024px 平铺),否则颗粒尺度会变。 */
+  background-color: var(--page-bg);
+  background-image: url("../assets/bg-content.webp");
+  background-size: 1024px 1024px;
   color: var(--text-main); /* 右侧全局默认白字,覆盖 body 的深灰继承 */
 }
 
@@ -1488,9 +1503,8 @@ button {
   }
 }
 
-/* 轨道底纹:一层极淡的网格 —— **当前未使用**(它只为折射玻璃提供"可被弯曲的内容",
-   玻璃下线后 index.html 里对应的 <span class="tabs__texture"> 已删除)。
-   若以后把 LiquidGlass 叠回来,把这个 span 加回去即可。 */
+/* 轨道底纹:一层极淡的网格(24×12px),空轨道也不会是一块死黑 —— 参考截图里能看到这层。
+   仅作底纹,不参与交互(pointer-events:none),由 index.html 的 <span class="tabs__texture"> 承载。 */
 .tabs__texture {
   position: absolute;
   inset: 0;
@@ -4411,6 +4425,9 @@ button {
     z-index: 60;
     border-right: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    /* 手机端顶栏只有 96px 高,细砂纹理在这个尺寸看不出来,
+       直接不加载 105KB 的贴图,底色保持纯黑(与桌面同色)。 */
+    background-image: none;
   }
   .sidebar.is-open { overflow: visible; }
   .sidebar__avatar {
