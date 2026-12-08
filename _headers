@@ -1,25 +1,57 @@
 # Cloudflare Pages 响应头配置
-# 说明：文件名没有做内容指纹，所以静态资源用「30 天 + 后台重验证」而不是 immutable，
-# 避免换图后老访客长时间看到旧版本。HTML 始终回源校验，保证内容即时更新。
+#
+# 重要：Cloudflare 对匹配到的多条规则是「追加」而非「覆盖」，
+# 同名头出现在两条规则里会被拼接成畸形值（如两个 Cache-Control）。
+# 所以这里严格按「不重叠」划分：/* 只放安全头，缓存头一律按路径或扩展名精确给，
+# 保证任何一个请求最多只命中一条 Cache-Control 规则。
+#
+# 文件名没有内容指纹，因此长缓存的项都带 stale-while-revalidate，
+# 内容变化时仍能后台重验证，不会让老访客长时间卡在旧版本。
 
 /*
-  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
 
-# 图片 / 视频 / 字体 / PDF：内容基本不变，给较长缓存
-/assets/*
-  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+# 首页：根路径与所有 html 一律回源校验
+/
+  Cache-Control: public, max-age=0, must-revalidate
 
-# 样式与脚本：改动频率中等，7 天缓存 + 后台重验证
-/css/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
-
-/js/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
-
-# HTML 一律不缓存，防止访客看到过期的页面结构
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# 图片 / 视频 / 字体 / PDF：内容不变，30 天缓存
+/*.avif
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.webp
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.jpg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.svg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.ico
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.woff2
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.mp4
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.pdf
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# 样式与脚本：改动频率中等，7 天缓存
+/*.css
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
+
+/*.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800

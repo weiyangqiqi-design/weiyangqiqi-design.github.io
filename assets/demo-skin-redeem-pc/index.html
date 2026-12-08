@@ -896,7 +896,7 @@ for (let i = 0; i < 16; i++) {
   c.innerHTML =
     `<div class="ph"  style="background-image:url(assets/card-bg.avif)">` +
       `<img class="sBase" src="assets/s-badge.avif" alt=""><div class="sShimmer"></div></div>` +
-    `<div class="real" style="background-image:url(assets/card${i+1}.webp)"></div>` +
+    `<div class="real" style="background-image:url(assets/card${i+1}.avif)"></div>` +
     `<div class="selCheck"></div>`;
   grid.appendChild(c);
 }
@@ -1121,7 +1121,7 @@ function finishExp() {
 /* 返回领皮肤：关元宝窗 → 活动页蒙层 + 获得皮肤弹窗 */
 function fillRedeem() {
   const i = selectedSkinIdx() ?? 0;
-  $("#rdSkinImg").src = `assets/skin${i + 1}.webp`;
+  $("#rdSkinImg").src = `assets/skin${i + 1}.avif`;
   $("#rdName").textContent = `“${SKIN_NAMES[i]}”`;
 }
 $("#expBackBtn").addEventListener("click", () => {
