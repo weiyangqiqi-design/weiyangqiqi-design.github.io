@@ -40,7 +40,7 @@
   }
   .page.active{display:block;}
   /* 首页：新高清底图（hero/CTA/绿pill 在图内；倒计时与底部提示为 HTML 覆盖层） */
-  .page-home{background-image:url('assets/home-bg.webp');}
+  .page-home{background-image:url('assets/home-bg.avif');}
   /* 首页覆盖层：倒计时 + 底部动态提示（旧版烘焙在图内，新高清图缺，按旧图位置还原）
      像素校准（1080×2400 内屏）：倒计时文字中心 23.9%；提示文案中心 87.95%（绿 pill 顶 89.6%） */
   .cd{
@@ -56,19 +56,19 @@
     letter-spacing:.2px; padding:0 20px; pointer-events:none;
   }
   /* 活动入口封面页（装扮商城截图 884×1920；banner 绿卡 x 4.1%–48.3% / y 48.9%–84.9%） */
-  .page-mall{background-image:url('assets/mall-bg.webp');}
+  .page-mall{background-image:url('assets/mall-bg.avif');}
   /* 已领取页：新截图整屏背景 */
-  .page-claimed{background-image:url('assets/claimed-bg.webp');}
+  .page-claimed{background-image:url('assets/claimed-bg.avif');}
   /* 元宝对话页：原链接切图 */
-  .page-chat{background-image:url('assets/orig/chat.webp'); background-size:100% 100%;}
+  .page-chat{background-image:url('assets/orig/chat.avif'); background-size:100% 100%;}
   /* 皮肤详情页：原链接切图·双状态
      两张原图内容区不同皮肤（locked=扫除大作战 为错误素材），
      统一用已解锁原图的内容区（除底部导航栏，y 0–90.42%）贴在两态之上，仅保留各自底部导航栏 */
-  .page-detail.locked{background-image:url('assets/orig/detail_locked.webp'); background-size:100% 100%;}
-  .page-detail.unlocked{background-image:url('assets/orig/detail_unlocked.webp'); background-size:100% 100%;}
+  .page-detail.locked{background-image:url('assets/orig/detail_locked.avif'); background-size:100% 100%;}
+  .page-detail.unlocked{background-image:url('assets/orig/detail_unlocked.avif'); background-size:100% 100%;}
   .detail-content{
     position:absolute; z-index:1; top:0; left:0; width:100%; height:90.42%;
-    background:url('assets/orig/detail_content_unlocked.webp') center/100% 100% no-repeat;
+    background:url('assets/orig/detail_content_unlocked.avif') center/100% 100% no-repeat;
     pointer-events:none;
   }
   .page-detail.locked .unlocked-only{display:none;}
@@ -139,7 +139,7 @@
   }
   .skin-card.sel{box-shadow:0 0 0 1.5px #111, 0 4px 12px rgba(0,0,0,.12);}
   .skin-card.sel .rd{
-    border:none; background:url('assets/check.webp') center/100% 100% no-repeat;
+    border:none; background:url('assets/check.avif') center/100% 100% no-repeat;
     animation:bounce .4s cubic-bezier(.2,.9,.3,1.4);
   }
   @keyframes bounce{0%{transform:scale(.5)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -180,7 +180,7 @@
   .overlay.login-fs{padding:0; background:rgba(0,0,0,.25); align-items:stretch; justify-content:stretch;}
   .overlay.login-fs .login-bg{
     position:absolute; inset:0; width:100%; height:100%;
-    background:url('assets/orig/login.webp') center/100% 100% no-repeat #fff;
+    background:url('assets/orig/login.avif') center/100% 100% no-repeat #fff;
     animation:loginUp .32s ease-out;
   }
   @keyframes loginUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
@@ -188,7 +188,7 @@
   .overlay.applied-fs{padding:0; background:rgba(0,0,0,.25); align-items:stretch; justify-content:stretch;}
   .overlay.applied-fs .applied-bg{
     position:absolute; inset:0; width:100%; height:100%;
-    background:url('assets/orig/skin_applied.webp') center/100% 100% no-repeat #fff;
+    background:url('assets/orig/skin_applied.avif') center/100% 100% no-repeat #fff;
     animation:loginUp .34s cubic-bezier(.2,.9,.3,1.2);
   }
   /* 协议勾选选中态 */
@@ -380,7 +380,7 @@
         <!-- 购买规则弹窗（用户弹窗切图整图 + 弹出动画） -->
         <div class="overlay" id="mRules" onclick="hide('mRules')">
           <div class="rules-wrap" onclick="event.stopPropagation()">
-            <img src="assets/rules-modal.webp" alt="购买规则">
+            <img src="assets/rules-modal.avif" alt="购买规则">
             <div class="hot" style="left:23.3%;top:81.5%;width:53.4%;height:10%;" onclick="hide('mRules')"></div>
           </div>
         </div>
@@ -388,7 +388,7 @@
         <!-- 领取提醒弹窗（用户弹窗切图整图：恭喜你获得免费皮肤 · 暂不启用/去启用） -->
         <div class="overlay" id="mRemind">
           <div class="rem-wrap">
-            <img src="assets/rem-modal.webp" alt="领取提醒">
+            <img src="assets/rem-modal.avif" alt="领取提醒">
             <div class="rem-desc" id="remDesc">“遇见森林”皮肤已发放，快去启用吧</div>
             <div class="hot" style="left:8%;top:61.6%;width:39.8%;height:21.8%;" onclick="skipEnable()"></div>
             <div class="hot" style="left:52%;top:61.6%;width:39.8%;height:21.8%;" onclick="goEnable()"></div>
@@ -468,12 +468,12 @@
 
   // 6 款皮肤（键盘图 = 用户信息流切图裁剪；meta 文字按主截图规格）
   var SKINS=[
-    {img:'assets/kb-kawaii.webp', name:'可爱限定'},
-    {img:'assets/kb-bohe.webp',   name:'薄荷冰'},
-    {img:'assets/kb-duck.webp',   name:'哎鸭！'},
-    {img:'assets/kb-forest.webp', name:'森林见'},
-    {img:'assets/kb-eat.webp',    name:'大吃一口'},
-    {img:'assets/kb-purple.webp', name:'唯美系蝴弄'}
+    {img:'assets/kb-kawaii.avif', name:'可爱限定'},
+    {img:'assets/kb-bohe.avif',   name:'薄荷冰'},
+    {img:'assets/kb-duck.avif',   name:'哎鸭！'},
+    {img:'assets/kb-forest.avif', name:'森林见'},
+    {img:'assets/kb-eat.avif',    name:'大吃一口'},
+    {img:'assets/kb-purple.avif', name:'唯美系蝴弄'}
   ];
 
   var state={ logged:false, expDone:false, claimed:false, enabled:false, idx:-1, skin:'', detailLocked:true };

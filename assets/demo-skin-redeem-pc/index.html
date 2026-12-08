@@ -16,7 +16,7 @@
   #stage {
     width:1920px; height:1080px; position:relative; flex:none;
     transform-origin:center center;
-    background:url(assets/desktop.webp) 0 0 / 100% 100% no-repeat;
+    background:url(assets/desktop.avif) 0 0 / 100% 100% no-repeat;
     overflow:hidden;
   }
   /* 跳转状态时冻结过渡 */
@@ -144,7 +144,7 @@
   #window {
     width:1200px; height:800px; position:absolute; left:0; top:0;
     transform:scale(.82); transform-origin:0 0;
-    background:url(assets/window.webp) 0 0 / 100% 100% no-repeat;
+    background:url(assets/window.avif) 0 0 / 100% 100% no-repeat;
     box-shadow:0 24px 70px rgba(15,30,60,.38), 0 6px 18px rgba(15,30,60,.22);
     border-radius:12px;
   }
@@ -178,7 +178,7 @@
      换算到 content 内 = left:-34 / top:-15，宽 1000 高 240 */
   #banner {
     position:absolute; left:-34px; top:-15px; width:1000px; height:240px;
-    background:url(assets/banner.webp) 0 0 / 100% 100% no-repeat;
+    background:url(assets/banner.avif) 0 0 / 100% 100% no-repeat;
     opacity:0; transform:translateY(-12px); transition:opacity .45s ease, transform .45s ease;
   }
   #layer2.bannerIn #banner { opacity:1; transform:translateY(0); }
@@ -263,7 +263,7 @@
     background-size:62% 62%; background-position:center; background-repeat:no-repeat;
   }
   .card.selected .selCheck { border-color:transparent;
-    background:url(assets/check.webp) 0 0 / 100% 100% no-repeat; }
+    background:url(assets/check.avif) 0 0 / 100% 100% no-repeat; }
   .card.selected .selCheck::after { content:none; }
 
   /* 页脚 */
@@ -496,7 +496,7 @@
 
     <!-- 桌面弹窗 -->
     <div id="popup">
-      <img src="assets/popup.webp" alt="免费领皮肤弹窗">
+      <img src="assets/popup.avif" alt="免费领皮肤弹窗">
       <div id="popupClose" title="关闭"></div>
     </div>
 
@@ -508,10 +508,10 @@
         <div id="content">
           <!-- 第一层：返回按钮 + loading -->
           <div id="layer1">
-            <img id="backFloat" src="assets/back.webp" alt="返回">
+            <img id="backFloat" src="assets/back.avif" alt="返回">
             <div id="spinner">
-              <img class="spBase" src="assets/spinner.webp" alt="loading">
-              <div class="spGlow"><img src="assets/spinner.webp" alt=""></div>
+              <img class="spBase" src="assets/spinner.avif" alt="loading">
+              <div class="spGlow"><img src="assets/spinner.avif" alt=""></div>
             </div>
           </div>
 
@@ -523,7 +523,7 @@
             </div>
             <div id="gridScroll">
               <div id="grid"></div>
-              <img id="rules" src="assets/rules.webp" alt="活动说明">
+              <img id="rules" src="assets/rules.avif" alt="活动说明">
             </div>
             <div id="footer">
               <div id="footHint">请选择你将要解锁的皮肤吧</div>
@@ -537,12 +537,12 @@
 
         <!-- 活动页已完成（banner 已完成态 + 精选推荐可滚动信息流） -->
         <div id="sgDone">
-          <img src="assets/sg-done.webp" alt="活动页已完成">
+          <img src="assets/sg-done.avif" alt="活动页已完成">
           <div class="cd">｛活动还剩 <span id="cdD2">3</span> 天 <span id="cdT2">20:56:31</span>｝</div>
           <div id="feedScroll">
             <div id="feedTrack">
-              <img class="fimg" src="assets/sg-feed.webp" alt="精选推荐">
-              <img class="fimg" src="assets/sg-feed.webp" alt="">
+              <img class="fimg" src="assets/sg-feed.avif" alt="精选推荐">
+              <img class="fimg" src="assets/sg-feed.avif" alt="">
             </div>
           </div>
           <div id="sgBackDone" title="返回"></div>
@@ -551,7 +551,7 @@
 
         <!-- 皮肤详情页 -->
         <div id="sgDetail">
-          <img src="assets/sg-detail.webp" alt="皮肤详情">
+          <img src="assets/sg-detail.avif" alt="皮肤详情">
           <div id="sgBackDetail" title="返回"></div>
           <button id="sgDetailEnable">立即启用</button>
         </div>
@@ -562,8 +562,8 @@
         <!-- Toast（窗口画布内：与 banner 返回按钮纵向居中，内容区横向居中） -->
         <div id="toast"></div>
         <div id="sgRedeem">
-          <img class="rdBg" src="assets/redeem-modal.webp" alt="恭喜你免费获得皮肤">
-          <img class="rdSkin" id="rdSkinImg" src="assets/skin1.webp" alt="">
+          <img class="rdBg" src="assets/redeem-modal.avif" alt="恭喜你免费获得皮肤">
+          <img class="rdSkin" id="rdSkinImg" src="assets/skin1.avif" alt="">
           <div class="rdName" id="rdName">“梦幻森林”</div>
           <div id="rdGo" title="去启用"></div>
           <div id="rdSkip" title="暂不启用"></div>
@@ -574,9 +574,9 @@
 
     <!-- 浏览器：元宝下载页（覆盖搜狗窗口） -->
     <div id="browserWrap" data-st="page">
-      <img class="bw" id="bwPage"  src="assets/browser-page.webp"  alt="元宝下载页">
-      <img class="bw" id="bwDling" src="assets/browser-dling.webp" alt="下载中">
-      <img class="bw" id="bwDone"  src="assets/browser-done.webp"  alt="下载完成">
+      <img class="bw" id="bwPage"  src="assets/browser-page.avif"  alt="元宝下载页">
+      <img class="bw" id="bwDling" src="assets/browser-dling.avif" alt="下载中">
+      <img class="bw" id="bwDone"  src="assets/browser-done.avif"  alt="下载完成">
       <div id="dlFill"></div>
       <div class="platSpot" style="left:23.18%" title="Mac"></div>
       <div class="platSpot" style="left:32.15%" title="Windows"></div>
@@ -590,8 +590,8 @@
 
     <!-- 元宝窗口（叠加在搜狗窗口之上） -->
     <div id="ybWrap">
-      <img class="yw" id="ywBase"   src="assets/yb-notlogin.webp" alt="元宝未登录">
-      <img class="yw" id="ywLogged" src="assets/yb-logged.webp"   alt="元宝已登录">
+      <img class="yw" id="ywBase"   src="assets/yb-notlogin.avif" alt="元宝未登录">
+      <img class="yw" id="ywLogged" src="assets/yb-logged.avif"   alt="元宝已登录">
       <div id="taskBar" title="登录元宝即获得皮肤">
         <i class="ticon">!</i>
         <div class="tx">
@@ -617,7 +617,7 @@
         <button class="expBack" id="expBackBtn">返回领皮肤</button>
       </div>
       <div id="ybDim"></div>
-      <img id="ybModal" src="assets/yb-modal.webp" alt="登录元宝">
+      <img id="ybModal" src="assets/yb-modal.avif" alt="登录元宝">
       <div id="ybLoginBtn" title="登录"></div>
       <div id="ybNotloginZone" title="未登录"></div>
       <div id="wxQuickBtn" title="微信快捷登录"></div>
@@ -894,8 +894,8 @@ for (let i = 0; i < 16; i++) {
   const c = document.createElement("div");
   c.className = "card"; c.dataset.i = i;
   c.innerHTML =
-    `<div class="ph"  style="background-image:url(assets/card-bg.webp)">` +
-      `<img class="sBase" src="assets/s-badge.webp" alt=""><div class="sShimmer"></div></div>` +
+    `<div class="ph"  style="background-image:url(assets/card-bg.avif)">` +
+      `<img class="sBase" src="assets/s-badge.avif" alt=""><div class="sShimmer"></div></div>` +
     `<div class="real" style="background-image:url(assets/card${i+1}.webp)"></div>` +
     `<div class="selCheck"></div>`;
   grid.appendChild(c);

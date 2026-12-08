@@ -268,7 +268,7 @@ button {
   flex: 0 0 350px;
   /* 底色必须是纯黑 #000 —— 头像视频的黑边、底部联系方式卡都压在 #000 上,
      底色一旦抬到 #0a 以上,头图与背景之间就出现一道亮度台阶(分割线),整栏会"断开"。
-     所以纹理只能往"亮侧"叠:assets/bg-sidebar.webp = 512×1024 细砂贴图(52KB,q90),
+     所以纹理只能往"亮侧"叠:assets/bg-sidebar.avif = 512×1024 细砂贴图(52KB,q90),
      只保留亮侧(一半像素正好是 0 = 纯黑),最大仅比纯黑亮 22 灰阶,远看纯黑、贴近才有沙感。
      没有加任何渐变/打光(加光就破坏纯黑);纯黑与"看得见的雾"互斥,不要再往雾感走。
      · 图是按"栏宽 < 512px"横切的一条带子(原 1024² 全幅的 96KB 里,右侧有 3/4 宽永远看不见),
@@ -276,7 +276,7 @@ button {
        ★ 若以后侧栏会宽过 512px,必须换回 1024² 全幅,否则会在 512px 处露出接缝。
      · 手机端(≤560px)侧栏压成 96px 高的顶栏,纹理看不出来,直接不加载这张图(见末尾媒体查询)。 */
   background-color: #000;
-  background-image: url("../assets/bg-sidebar.webp");
+  background-image: url("../assets/bg-sidebar.avif");
   background-size: 512px 1024px;
   color: var(--text-main);
   /* ★ 第 51 项:底部内边距 32 → 14。侧栏是定高 100vh 的 flex 列,内容一旦超高,
@@ -696,7 +696,7 @@ button {
 /* --- 左侧栏横向分隔线 ---
    (DOM 里目前只挂了一条 —— 简介与「工作经历」之间那条;下面 .side-edu + .side-divider
     是留给「教育经历之后」的备用位,当前 HTML 没有该元素,留着不影响渲染。)
-   ★ 原来是一张切图 assets/side-divider-v2.webp(紫色,左端最亮、向右渐暗)。
+   ★ 原来是一张切图 assets/side-divider-v2.avif(紫色,左端最亮、向右渐暗)。
    用户看到右侧 .tl-line 那条「两端渐隐、中间最亮」的紫线后认可这个效果,
    要求左侧栏的横向分隔线也用它 —— 现在改用 CSS 画,配方见 :root 的
    --brand-line-h(横向),与 --brand-line-v(竖向)同样只差 90° 方向。
@@ -708,9 +708,9 @@ button {
      高度/占位与切图时代逐像素一致 —— 这样 initSidebarFit 按「内容高=视口高」
      反推侧栏宽的结果不会漂。
    · HTML 同步从 <img> 换成 <div>:它不是内容,不该是一张图;顺带不进灯箱图组。
-   · 老切图 assets/side-divider-v2.webp 保留未删。想还原:
-     把下面的 background 换成 url("../assets/side-divider-v2.webp") center / 100% 100% no-repeat,
-     再把标签换回 <img class="side-divider" src="assets/side-divider-v2.webp" alt="" aria-hidden="true">。 */
+   · 老切图 assets/side-divider-v2.avif 保留未删。想还原:
+     把下面的 background 换成 url("../assets/side-divider-v2.avif") center / 100% 100% no-repeat,
+     再把标签换回 <img class="side-divider" src="assets/side-divider-v2.avif" alt="" aria-hidden="true">。 */
 /* ⚠️ 第 70 项:DOM 中的 .side-divider(「简介 → 工作经历」那条紫线)已按用户要求移除,
    下面这三条规则(含 .side-bio + .side-divider / .side-edu-text + .side-divider)
    当前均**无匹配元素**,保留仅为便于日后还原;要整段删除可直接删到本段末尾。 */
@@ -1168,11 +1168,11 @@ button {
   /* 右侧背景:做旧霜蚀面(1024² 无缝平铺,贴图把底色烤进灰度 → 均值≈#1F1F1F,比 --page-bg 略沉一档,
      色相中性不偏蓝青)。做法:振幅谱按半径方位角平均(去方向性、保留频率性格)+ 相位全随机 → 四边严格周期,
      所以不会有"一竖条一竖条"的条纹感。不加任何渐变/打光(加光就"太白太跳")。
-     · assets/bg-content.webp:q88 编码把 96KB 压到 55KB,标准差 4.82 vs 原始 4.83、低频分量一致 → 肉眼无差;
+     · assets/bg-content.avif:q88 编码把 96KB 压到 55KB,标准差 4.82 vs 原始 4.83、低频分量一致 → 肉眼无差;
        再压到 q85(34KB)时纹理整体减弱约 9%,会显得比定稿淡,别踩这个档。
      · 换档请同步 background-size(本组固定 1024px 平铺),否则颗粒尺度会变。 */
   background-color: var(--page-bg);
-  background-image: url("../assets/bg-content.webp");
+  background-image: url("../assets/bg-content.avif");
   background-size: 1024px 1024px;
   color: var(--text-main); /* 右侧全局默认白字,覆盖 body 的深灰继承 */
 }
@@ -1814,7 +1814,7 @@ button {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.45s ease;
-  background: url("../assets/mg-walker-sprite.webp") no-repeat 0 0;
+  background: url("../assets/mg-walker-sprite.avif") no-repeat 0 0;
   background-size: calc(21 * 32 * var(--mg-pix, 2px)) calc(40 * var(--mg-pix, 2px));
   image-rendering: pixelated;
   -ms-interpolation-mode: nearest-neighbor;
@@ -2268,7 +2268,7 @@ button {
   );
 }
 
-/* 卡片顶边像素小人(assets/card-helper-turn.webp,20×22,4.8s 转头循环):
+/* 卡片顶边像素小人(assets/card-helper-turn.avif,20×22,4.8s 转头循环):
    它"看着气泡说话"。位置在卡片左上角(--ch-left:16px),底边坐在卡片顶边上,hover 淡入。
    ⚠️ 素材黑描边与透明像素 (0,0,0,0) 撞色,重编码须自建调色板(透明单独一格),
       否则 PIL 量化会把透明与不透明区反转。 */
@@ -2281,7 +2281,7 @@ button {
   bottom: 100%;                     /* 底边 = 卡片顶边(坐在卡沿上) */
   width: var(--ch-w);
   height: var(--ch-h);
-  background: url("../assets/card-helper-turn.webp") no-repeat center bottom;
+  background: url("../assets/card-helper-turn.avif") no-repeat center bottom;
   background-size: 100% 100%;
   image-rendering: pixelated;
   -ms-interpolation-mode: nearest-neighbor;
@@ -2303,7 +2303,7 @@ button {
    注意只换 background-image,不动 opacity —— 淡入淡出保留,hover 依然有反馈。 */
 @media (prefers-reduced-motion: reduce) {
   .module-card::after {
-    background-image: url("../assets/card-helper-turn-still.webp");
+    background-image: url("../assets/card-helper-turn-still.avif");
   }
 }
 
@@ -3274,7 +3274,7 @@ button {
 }
 
 /* ========== 时间轴像素小人:沿轨道行走,走到节点跳起顶卡片 ==========
-   素材 assets/tl-walker-sprite.webp:1:1 的横向 17 帧雪碧图
+   素材 assets/tl-walker-sprite.avif:1:1 的横向 17 帧雪碧图
    (0-3 走路 4 帧 / 4-16 跳跃 13 帧),由 pixel-girl/make_walker_sprite.py 生成。
    ─ 为什么不用原始 GIF:需要在「走路循环」与「跳跃一次性播放」之间切换,
      并把「顶卡片」的时刻精确钉在跳跃的某一帧上 —— 一张雪碧图 + JS 选帧最可控;
@@ -3300,7 +3300,7 @@ button {
   pointer-events: none;
   opacity: 0;              /* JS 量完几何后加 .is-ready 淡入,避免先闪在错误位置 */
   transition: opacity 0.45s ease;
-  background: url("../assets/tl-walker-sprite.webp") no-repeat 0 0;
+  background: url("../assets/tl-walker-sprite.avif") no-repeat 0 0;
   background-size: calc(17 * 32 * var(--tl-pix)) calc(40 * var(--tl-pix));
   image-rendering: pixelated;
   -ms-interpolation-mode: nearest-neighbor;
