@@ -108,6 +108,8 @@
          1    = 现在这档「微微的紫」(默认,实测:玻璃本体 B−G ≈ +15 / 外发光 ≈ +18)
          1.8  = 明显的紫玻璃(紫到能当品牌色块用)
        下面所有紫的 alpha 都写成 calc(基准 × k),所以一处改、整颗水滴同步变。 */
+  /* ⚠ 这三支当前**未被引用**:它们是旧版「白玻璃 + 紫薄雾」水滴的配方,
+     选中胶囊已改为 .tab-drop 上的 --drop-tint / --drop-rim。保留仅为回滚方便。 */
   --drop-purple: 155, 70, 255;
   --drop-purple-lt: 202, 160, 255;
   --drop-purple-k: 1;
@@ -1319,9 +1321,11 @@ button {
    ★ 颜色 = #FFFFFF 80% —— 不再跟 --text-main(#bdbdbd 纯色),
      要高亮一档但又不做成纯白,和玻璃水滴的"透"呼应。 */
 .tab.active {
-  color: rgba(255, 255, 255, 0.8);
+  /* 旧版玻璃上选中的是纯白(截图实测笔画峰值 255,255,255);
+     --drop-text-active 默认 255,想压成 240 只改一个数 */
+  color: rgb(var(--drop-text-active, 240), var(--drop-text-active, 240), var(--drop-text-active, 240));
   font-weight: 600;
-  text-shadow: 0 1px 3px rgba(20, 10, 40, 0.50);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 /* ===== 会移动的液态玻璃水滴(iOS 26 选中态)=====
@@ -1331,6 +1335,20 @@ button {
    · 切换页签时靠 CSS 过渡从上一个 tab 平滑"游"到下一个(带一点点过冲,像被吸过去)
    · 滑动中它压在 tab 文字下面,backdrop-filter 会实时折射扫过的文字 —— 这就是液态玻璃的观感 */
 .tab-drop {
+  /* ===== 选中胶囊的调色板:「泛着一层微紫」的玻璃感 =====
+     色值不是拍的,是从用户认可的旧版截图里吸出来的(截图实测):
+       · 胶囊内部        rgb(50,41,73)  —— 在 #0f0f0f 轨道上 = rgba(126,96,200,0.315)
+                                          (0.315 的淡紫压在深底上,紫只作为"一层雾",不抢)
+       · 四周亮边        rgb(165,157,178) → rgba(240,232,255,0.62)
+       · 选中文字        纯白 255(不是 240,旧版就是纯白)
+     ★ 上一版的 hsl(266 52% 24%) = #391d5d 饱和度 52%,太实、太重,已回退。
+     想再淡一点 / 再紫一点:只调 --drop-tint-a(0.315);
+     想换紫的色相:改 --drop-tint 三个数。 */
+  --drop-tint: 126, 96, 200;
+  --drop-tint-a: 0.315;
+  --drop-rim: 236, 228, 248;
+  --drop-rim-a: 0.58;
+  --drop-text-active: 255;
   position: absolute;
   left: 0;
   /* 高度 = 容器内高(= 外高 − 2×1px 边线)+ 上下各 (lift + 1px border):
@@ -1353,55 +1371,44 @@ button {
     width 0.58s cubic-bezier(0.42, 0.13, 0.3, 1.18);
   will-change: transform, width;
 }
-/* 玻璃本体单独一层:位移交给外层 .tab-drop(过渡),"甩动/挤压/回弹"交给本体(动画)。
+/* 胶囊本体单独一层:位移交给外层 .tab-drop(过渡),"甩动/挤压/回弹"交给本体(动画)。
    同一个元素上 transform 只能整体过渡,分两层才能一边滑一边晃。 */
 .tab-drop__body {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-pill);
-  /* 液态玻璃本体:靠亮度(而不是颜色)与未选中区分 —— 亮度配方一行没动,
-     只在**上面**多叠了一层品牌紫薄雾(第 48 项),把色相往主题紫推一点点。
-     · ① 品牌紫薄雾:亮端 → 主色 → 主色 → 亮端(与玻璃高光同向 158deg),
-        alpha 只有 0.10~0.20,叠完仍是"透"的,不会出现色块感。
-     · ② 玻璃本体:原配方(白 0.30 → 0.15 → 0.08 → 0.07 → 0.18)。
-     · 想调紫的浓淡:改 :root 的 --drop-purple-k(0 = 退回纯白玻璃)。 */
+  /* ★ 半透淡紫玻璃(味在"雾",不在"色")
+     三层的分工:
+       · ① 底部极淡的紫回光 —— 旧版玻璃下沿那点内折射,只在下面 45% 以内(+5 亮度)
+       · ② 主体              —— rgba(126,96,200,.315):0.315 的透明度让轨道底色
+                                透上来,所以它是"深底上一层紫雾",而不是一块紫色塑料
+       · ③ 顶部一线白        —— 极轻的上沿受光,给胶囊一点"鼓起"的暗示
+     完全不使用 backdrop-filter:轨道本身就是近纯色,模糊没有可滤的内容,
+     省掉这层合成开销(旧版 tab 卡顿的一半就是它 + 折射快照)。 */
   background:
     linear-gradient(
-      158deg,
-      rgba(var(--drop-purple-lt), calc(0.14 * var(--drop-purple-k))) 0%,
-      rgba(var(--drop-purple), calc(0.09 * var(--drop-purple-k))) 32%,
-      rgba(var(--drop-purple), calc(0.12 * var(--drop-purple-k))) 64%,
-      rgba(var(--drop-purple-lt), calc(0.17 * var(--drop-purple-k))) 100%
+      to top,
+      rgba(158, 128, 240, 0.02) 0%,
+      rgba(158, 128, 240, 0) 45%
     ),
     linear-gradient(
-      158deg,
-      rgba(255, 255, 255, 0.30) 0%,
-      rgba(255, 255, 255, 0.15) 28%,
-      rgba(255, 255, 255, 0.08) 56%,
-      rgba(255, 255, 255, 0.07) 78%,
-      rgba(255, 255, 255, 0.18) 100%
-    );
-  backdrop-filter: blur(18px) saturate(190%) brightness(1.22);
-  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.22);
-  /* 边线:掺一点紫的冷白(原来 255,255,255 / 0.24),让轮廓也跟着泛紫,
-     但亮度基本不变(0.24 → 0.28 是为了补偿掺紫后视觉上的"变闷")。 */
-  border: 1px solid rgba(236, 220, 255, 0.28);
-  /* 玻璃厚度(轻量版):顶部亮线 + 底部回光 + 上部雾光 + 下部极浅暗部 + 很轻的浮起投影,
-     全部数值比上一版压掉约一半,避免"塑料凸块"的硬边。
-     ★ 第 48 项的两处泛紫(都在不破坏玻璃厚度的前提下):
-       · 底部内雾光 inset -18px:新增一层紫,取代原来"下部只有纯暗"的状态,
-         是水滴内部最明显的一处紫(从下往上晕)。
-       · 外发光 0 8px 22px:原来是 rgba(60,20,140,0.10) 的近黑紫(几乎看不出),
-         换成品牌紫本体 —— 这是"呼应主题色"最容易被看见的一处(光晕在水滴之外)。
-       其余三层保持纯白/近黑,玻璃的通透感不受影响。 */
+      to bottom,
+      rgba(255, 255, 255, 0.015) 0%,
+      rgba(255, 255, 255, 0) 26%
+    ),
+    rgba(var(--drop-tint), var(--drop-tint-a));
+  /* 边线 = 旧版玻璃那圈亮边(实测 rgb(165,157,178) / 轨道):1px,别加粗
+     —— 1.5px 以上会从"玻璃的边"变成"描边框",这正是上一版显重的原因之一。 */
+  border: 1px solid rgba(var(--drop-rim), var(--drop-rim-a));
+  /* 体积感:一圈很轻的紫晕 + 贴地暗影(旧版玻璃的"浮起感"压到最省的样子)
+     · 近距暗影       —— 贴在轨道上,不飘
+     · 淡紫外发光     —— 截图实测胶囊外圈比轨道亮 8 阶(rgb 23 vs 15),就是这层
+     注意:这里**不加** inset 顶部亮线。参考截图里边线以内是偏暗的(rgb 46,36,68 <
+     内部 50,41,73),说明旧版玻璃的"厚度"全由那圈 1px 亮边承担;再加一条内亮线
+     就会变成"双边 + 一道白",比参考更重。 */
   box-shadow:
-    inset 0 1.5px 0 rgba(244, 234, 255, 0.64),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.20),
-    inset 0 14px 20px -14px rgba(255, 255, 255, 0.40),
-    inset 0 -18px 26px -16px rgba(var(--drop-purple), calc(0.19 * var(--drop-purple-k))),
-    inset 0 -16px 22px -16px rgba(30, 12, 58, 0.24),
-    0 3px 12px rgba(0, 0, 0, 0.22),
-    0 8px 22px rgba(var(--drop-purple), calc(0.18 * var(--drop-purple-k)));
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    0 2px 10px rgba(110, 88, 190, 0.26);
   transform-origin: 50% 50%;
   will-change: transform;
 }
@@ -1440,45 +1447,25 @@ button {
 .tab-drop.is-instant {
   transition: none;
 }
-/* 水滴边缘:一圈**静态**棱边微光(原来的顺时针绕行流光已按要求移除,不带动画) */
+/* 水滴边缘:原「棱边微光」ring(::after + mask-composite 那套)已下线 ——
+   新胶囊的轮廓就是本体那圈 1.5px rgba(220,210,235,.545) 实线边;
+   再叠一层 ring 会变成 2.7px 的双边,深紫底上会显脏。
+   · 想恢复(例如以后又把玻璃叠回来):去掉下面的 display:none,并还原原配方:
+     inset:-1px; padding:1.25px; 梯度 rgba(238,226,255,.90) → .34 → .08 → .12 → .46 → .72。 */
 .tab-drop__body::after {
-  content: "";
-  position: absolute;
-  inset: -1px; /* 与本体外缘对齐(本体本身有 1px border) */
-  border-radius: var(--radius-pill);
-  padding: 1.25px;
-  /* 第 48 项:整条棱边从纯白改成"掺紫的冷白"(232,214,255),alpha 全部不动 ——
-     亮度不变、只把边缘往主题紫推一点点,和本体/外发光是同一支紫。 */
-  background: linear-gradient(
-    150deg,
-    rgba(238, 226, 255, 0.90) 0%,
-    rgba(234, 218, 255, 0.34) 20%,
-    rgba(228, 208, 255, 0.08) 48%,
-    rgba(229, 210, 255, 0.12) 64%,
-    rgba(234, 220, 255, 0.46) 86%,
-    rgba(237, 224, 255, 0.72) 100%
-  );
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
+  display: none;
 }
-/* hover 时水滴本体更亮一点点(只跟页面整体 hover 感一致,不做夸张变化) */
+/* hover 时胶囊只提亮一点点:亮边加一档 + 外晕放大,底色不动
+   (淡紫玻璃靠"边"和"光"表达 hover,改底色会显得跳动) */
 .tabs:hover .tab-drop__body {
+  border-color: rgba(var(--drop-rim), 0.72);
   box-shadow:
-    inset 0 1.5px 0 rgba(248, 240, 255, 0.72),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 14px 20px -14px rgba(255, 255, 255, 0.46),
-    inset 0 -18px 26px -16px rgba(var(--drop-purple), calc(0.25 * var(--drop-purple-k))),
-    inset 0 -16px 22px -16px rgba(30, 12, 58, 0.24),
-    0 4px 14px rgba(0, 0, 0, 0.24),
-    0 9px 24px rgba(var(--drop-purple), calc(0.23 * var(--drop-purple-k)));
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 4px rgba(0, 0, 0, 0.30),
+    0 3px 14px rgba(110, 88, 190, 0.32);
 }
 .tab.active:hover {
-  color: rgba(255, 255, 255, 0.8); /* 与 .tab.active 同色,避免 hover 时被压暗 */
+  color: rgb(var(--drop-text-active, 240), var(--drop-text-active, 240), var(--drop-text-active, 240));
 }
 
 /* 未选中 hover:只提亮文字,不改动任何背景/阴影 */
@@ -1499,6 +1486,43 @@ button {
   .tab-drop__body.is-gliding {
     animation: none;
   }
+}
+
+/* 轨道底纹:一层极淡的网格 —— **当前未使用**(它只为折射玻璃提供"可被弯曲的内容",
+   玻璃下线后 index.html 里对应的 <span class="tabs__texture"> 已删除)。
+   若以后把 LiquidGlass 叠回来,把这个 span 加回去即可。 */
+.tabs__texture {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 24px 12px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25));
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25));
+}
+
+/* ===== WebGL2 可用时:选中态交给官方 LiquidGlass 的 GlassLayer =====
+   · js/liquid-glass.js 直接打包官方 glass-layer.tsx / engine.ts(未改写 shader)。
+   · 位置/宽度/滑行/晃动仍由原来的 main.js + CSS 负责;GlassLayer 只把
+     .tab-drop__body 这颗静止药丸换成真正的折射玻璃本体,于是"饱满度/透感"
+     和官网 Play 按钮是同一套光学实现。
+   · 玻璃首帧画出后 host 会拿到 data-glass-ready,官方 GLASS_CSS 会自动撤掉
+     host 自己的 background/border/box-shadow;这里只额外撤掉那圈 CSS 棱边光,
+     免得和 shader 画出的真实边缘重复。
+   · 无 WebGL2 或开启"减少动态效果"时脚本不挂载,原来的 CSS 玻璃水滴原样保留。 */
+.tab-drop__body[data-glass-ready]::after {
+  display: none !important;
+}
+/* 选中文字统一用纯白:覆盖上面 .tab.active 的 80% 白,保证在深色玻璃上足够醒目;
+   加一层深色投影,万一玻璃局部高光很亮也不会糊掉。 */
+.tab-drop:has([data-glass-ready]) ~ .tab.active {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  transition: color 0.2s ease;
 }
 
 .content__scroll {
@@ -3317,6 +3341,36 @@ button {
   }
 }
 
+/* ========== 可点击的履历卡片(D8 → 二级页面) ==========
+   ★ 2026-12-04:只有 D8 这张接了 data-modal,其余仍是纯展示图。
+   ─ 反馈只给 filter,不给 transform:卡片正被像素小人「顶」时跑的是
+     tl-card-bump 关键帧动画(占着 transform),hover 再叠 transform 会打架;
+     filter 与动画里的 drop-shadow 同属性,但动画优先级更高,冲突时也只弱一档,可接受。
+   ─ 焦点环用品牌紫,与全站 focus-visible 一致。 */
+.cg-card--link {
+  cursor: pointer;
+}
+.cg-card--link:hover {
+  /* 这些履历卡片是「透明底 + 文字」的切图,没有实体边框,所以 hover 不能靠描边;
+     用提亮 + 一圈品牌紫辉光让文字自己亮起来,才是能被看见的反馈 */
+  filter: drop-shadow(0 0 7px rgba(150, 110, 255, 0.9)) brightness(1.16);
+}
+.cg-card--link:active {
+  filter: drop-shadow(0 0 4px rgba(150, 110, 255, 0.7)) brightness(1.02);
+}
+.cg-card--link:focus-visible {
+  outline: 2px solid #6b3fe0;
+  outline-offset: 4px;
+  border-radius: 10px; /* 切图本身圆角 ≈ 8px,描边跟着圆一点 */
+}
+
+/* D8 二级页面的占位说明:small 单独起一行,否则会和主句挤在同一行
+   (共享的 .tab-placeholder 是给别的弹层用的,这里按 id 收口,不改通用样式) */
+#modal-pcg-d8 .tab-placeholder small {
+  display: block;
+  margin-top: 8px;
+}
+
 /* ========== Toast ========== */
 .toast {
   position: fixed;
@@ -3665,6 +3719,20 @@ button {
   outline-offset: -2px;
 }
 
+/* ★ 2026-12-05:PCG-D8 弹层加入第 4 个页签(DE/DS 工具交互)后,
+   窄屏下 4 个页签会超出弹层宽度、最后一个点不到,故改为自动换行。
+   仅 ≤560px 生效,桌面端零影响。 */
+@media (max-width: 560px) {
+  .detail-modal__tabs {
+    flex-wrap: wrap;
+    padding: 12px 12px 0 12px;
+  }
+  .detail-modal__tab {
+    font-size: 0.82rem;
+    padding: 8px 10px 10px 10px;
+  }
+}
+
 /* tab 面板:默认隐藏,激活态显示 */
 .detail-modal__tabpanel[hidden] {
   display: none;
@@ -3687,6 +3755,30 @@ button {
 .detail-modal__head {
   padding: 36px 32px 24px 32px;
   background: #000000;
+}
+/* ★ 2026-12-04:标题区右侧带「PDF 原文件」入口时的横向排布(D8 体验度量 3 页签)
+   文字块可压缩(min-width:0 防长标题把链接挤出去),链接不参与收缩 */
+.detail-modal__head--pdf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-right: 76px; /* 给右上角关闭按钮让位 */
+}
+.detail-modal__head-text {
+  min-width: 0;
+}
+.detail-modal__head--pdf .detail-modal__title {
+  margin-bottom: 6px;
+}
+/* 窄屏:链接换到标题下方,避免与标题抢宽度 */
+@media (max-width: 560px) {
+  .detail-modal__head--pdf {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-right: 64px;
+  }
 }
 .detail-modal__title {
   font-size: 1.4rem;

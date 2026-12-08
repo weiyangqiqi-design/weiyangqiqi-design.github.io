@@ -1,0 +1,211 @@
+/* ==========================================================
+   motion-extras.css
+   2026-12-08 新增：
+   1) D8 可点击履历卡片的呼吸提示（辉光 + 时间轴节点光环）
+   2) D8 卡片所在列的散点流光（无 hover 自动播放，品牌紫）
+   独立文件，不改动既有 style.css 的任何规则。
+   ========================================================== */
+
+/* ---------- 1. D8 卡片：周期性呼吸辉光 ----------
+   .has-click-hint 由 js/motion-extras.js 加到 .cg-card--link 上；
+   像素小人顶卡片时 .is-bumped 会接走 filter，所以这里用 :not(.is-bumped) 避开冲突。 */
+.cg-card--link.has-click-hint:not(.is-bumped) {
+  animation: d8-hint-breathe 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes d8-hint-breathe {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(155, 70, 255, 0.22)) brightness(1);
+  }
+  35%, 65% {
+    filter: drop-shadow(0 0 10px rgba(155, 70, 255, 0.62)) brightness(1.07);
+  }
+}
+
+/* ---------- 2. D8 对应的时间轴节点：向外扩散的脉冲光环 ----------
+   光环是 JS 注入到第二个 .cg-node 里的子元素，不占用 grid 列。
+   节点本身的 ::before 圆点 z-index:1，会压在光环中心，读起来就是“这个点活了”。 */
+.cg-node-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: calc(var(--dot, 6px) + 18px);
+  height: calc(var(--dot, 6px) + 18px);
+  border-radius: 50%;
+  border: 1px solid rgba(176, 88, 255, 0.85);
+  box-shadow:
+    0 0 12px rgba(122, 28, 250, 0.45),
+    inset 0 0 7px rgba(155, 70, 255, 0.26);
+  opacity: 0.18;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.72);
+  animation: d8-node-hint 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes d8-node-hint {
+  0%, 100% {
+    opacity: 0.18;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  32% {
+    opacity: 0.98;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  62% {
+    opacity: 0.18;
+    transform: translate(-50%, -50%) scale(1.32);
+  }
+}
+
+/* ---------- 3. D8 卡片所在列的散点流光 ----------
+   位置/尺寸由 js/motion-extras.js 按 D8 卡片几何写成内联样式；
+   点阵 z-index:0，卡片/节点/年份文字抬到 z-index:1，压在点阵上方保证可读。
+   （不能用 z-index:-1：会被祖先的不透明背景整个盖住。） */
+.career-grid > .cg-card,
+.career-grid > .cg-divider,
+.career-grid > .cg-node,
+.career-grid > .cg-marker {
+  position: relative;
+  z-index: 1;
+}
+
+.dot-flow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(
+    110% 86% at 50% 112%,
+    rgba(122, 28, 250, 0.16) 0%,
+    rgba(34, 34, 34, 0) 72%
+  );
+  /* 四周羽化，让点阵像从卡片区域里长出来而不是贴了一块矩形 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  pointer-events: none; /* 纯装饰，不拦截滚动/点击 */
+}
+
+.dot-flow__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 3b. D8 卡片 hover 气泡 ----------
+   视觉令牌与流式打字逻辑完全对齐作品集 .module-card__desc（见 style.css 2136 行起）：
+   深灰圆角气泡、发丝描边、从下方弹起、逐字打字 + 光标。
+   区别只在定位：卡片顶在 .module-scroll(overflow-y:hidden) 上沿，气泡浮上方会被裁，
+   故改用 position:fixed，由 JS 按卡片 getBoundingClientRect 跟随定位。 */
+.cg-card-bubble {
+  --bub-text: var(--text-main);
+  --bub-glow: rgba(124, 110, 220, 0.05);
+  --ring: rgba(194, 184, 232, 0.13);
+
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: max-content;
+  /* 宽度收到原来的约 2/3（360px → 240px），文案自然折成三行 */
+  max-width: min(240px, 74vw);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  /* 四角倒角一致（作品集原气泡左下角收成 2px 做指向暗示，这里不需要尖角） */
+  border-radius: var(--card-radius);
+  background: linear-gradient(
+    to bottom,
+    rgba(44, 40, 64, 0.95),
+    rgba(29, 24, 40, 0.97) 50%,
+    rgba(21, 18, 31, 0.98)
+  );
+  filter:
+    drop-shadow(1px 0 0 var(--ring)) drop-shadow(-1px 0 0 var(--ring))
+    drop-shadow(0 1px 0 var(--ring)) drop-shadow(0 -1px 0 var(--ring))
+    drop-shadow(1px 1px 0 var(--ring)) drop-shadow(-1px 1px 0 var(--ring))
+    drop-shadow(1px -1px 0 var(--ring)) drop-shadow(-1px -1px 0 var(--ring))
+    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 16px var(--bub-glow));
+
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.5;
+  color: var(--bub-text);
+  font-weight: 400;
+  min-height: var(--desc-h, 0px);
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(7px) scale(0.965);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.24s ease,
+    transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.18),
+    visibility 0.24s linear;
+  pointer-events: none; /* 不拦截 hover，避免气泡与卡片之间闪烁 */
+}
+.cg-card-bubble.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.cg-card-bubble .desc-txt {
+  border-right: 2px solid transparent;
+  margin-right: -2px;
+}
+.cg-card-bubble.is-typing .desc-txt {
+  border-right-color: rgba(194, 184, 232, 0.40);
+  animation: d8-desc-caret 0.62s steps(1, end) infinite;
+}
+@keyframes d8-desc-caret {
+  0%, 49%   { border-right-color: rgba(194, 184, 232, 0.40); }
+  50%, 100% { border-right-color: transparent; }
+}
+
+/* ---------- 4. 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cg-card--link.has-click-hint:not(.is-bumped) {
+    animation: none;
+    filter: drop-shadow(0 0 5px rgba(155, 70, 255, 0.34));
+  }
+  .cg-node-hint {
+    animation: none;
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .cg-card-bubble.is-typing .desc-txt { animation: none; }
+}
+
+/* ==========================================================
+   5. 选中页签文字可读性（WebGL 液态玻璃版）
+   ----------------------------------------------------------
+   问题：GlassLayer 把水滴着成浅紫(data-glass-tone="light")，
+   原规则把选中文字改成 #1d1530，深字压在中等亮度紫玻璃上依然糊。
+   方案：玻璃不动，原文字透明占位，另叠一层纯文字在玻璃之上 ——
+   深色字 + 白色柔光边，任何玻璃亮度都能读清，且不影响水滴的折射/滑行动画。
+   无 WebGL（CSS 玻璃）时不命中 :has()，保持原来的白字方案。
+   ========================================================== */
+.tab-drop:has([data-glass-tone="light"]) ~ .tab.active {
+  color: transparent;
+  text-shadow: none;
+}
+
+.tab-drop:has([data-glass-tone="light"]) ~ .tab.active::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #17102b;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 0 5px rgba(255, 255, 255, 0.96),
+    0 0 11px rgba(255, 255, 255, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
