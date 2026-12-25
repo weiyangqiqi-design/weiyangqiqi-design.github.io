@@ -260,52 +260,47 @@ button {
   position: relative;
 }
 
-/* ========== Sidebar (左侧固定) ========== */
+/* ========== Sidebar (左侧固定) ==========
+   ★ 2026-12-24:限高不限宽,整栏按视口高度等比缩放。
+     .sidebar 是定高 100vh 的外框(宽度由 JS 按 --side-scale 写成内联值,不设上下限);
+     .sidebar__canvas 承载原全部内容,以固定基准宽 260px 排版后整体 transform:scale(),
+     因此字号、头像、切图、间距、纹理全部按同一系数等比缩放,绝不裁切、绝不滚动。
+     ≤560px 手机端 .sidebar__canvas 用 display:contents 让位,不参与缩放。 */
 .sidebar {
-  /* 这里的 350px 只是"兜底值":真实宽度由 JS 的 initSidebarFit() 按视口高度
-     反推后写成内联样式(区间见 js/main.js 的 MIN/MAX),CSS 改动只在 JS 失效时生效。 */
-  width: 350px;
-  flex: 0 0 350px;
-  /* 底色必须是纯黑 #000 —— 头像视频的黑边、底部联系方式卡都压在 #000 上,
-     底色一旦抬到 #0a 以上,头图与背景之间就出现一道亮度台阶(分割线),整栏会"断开"。
-     所以纹理只能往"亮侧"叠:assets/bg-sidebar.avif = 512×1024 细砂贴图(52KB,q90),
-     只保留亮侧(一半像素正好是 0 = 纯黑),最大仅比纯黑亮 22 灰阶,远看纯黑、贴近才有沙感。
-     没有加任何渐变/打光(加光就破坏纯黑);纯黑与"看得见的雾"互斥,不要再往雾感走。
-     · 图是按"栏宽 < 512px"横切的一条带子(原 1024² 全幅的 96KB 里,右侧有 3/4 宽永远看不见),
-       横向不重复、纵向 1024 一个周期且无缝 → 体积减半,画面与全幅完全一致。
-       ★ 若以后侧栏会宽过 512px,必须换回 1024² 全幅,否则会在 512px 处露出接缝。
-     · 手机端(≤560px)侧栏压成 96px 高的顶栏,纹理看不出来,直接不加载这张图(见末尾媒体查询)。 */
+  --side-base-w: 260px;
+  --side-scale: 1;
+  width: calc(var(--side-base-w) * var(--side-scale));
+  flex: 0 0 calc(var(--side-base-w) * var(--side-scale));
   background-color: #000;
-  background-image: url("../assets/bg-sidebar.avif");
-  background-size: 512px 1024px;
   color: var(--text-main);
-  /* ★ 第 51 项:底部内边距 32 → 14。侧栏是定高 100vh 的 flex 列,内容一旦超高,
-     底部 padding 会原样计入 scrollHeight —— 所以压它等于直接减溢出量(-18px)。 */
-  padding: 22px 22px 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* ★ 第 51 项:模块间隙 10 → 6(两处 gap 合计 -8px)。
-     两块 = 头像 / 信息区(联系方式卡第 69 项起已移进 .side-blocks,不再参与这里的 gap)。
-     间隙收一点不影响信息分组。 */
-  gap: 6px;
   height: 100vh;
   position: sticky;
   top: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  /* 不显示滑杆:侧栏内容偶尔差几像素时,也不要那条会"割裂"整页的滚动条。
-     注意只是隐藏视觉,滚轮/触控板依然可以滚动(fit() 已在尽力压到一屏内)。 */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow: hidden; /* 限高:内容等比缩放后恰好铺满一屏,绝不出现滚动 */
   z-index: 10;
   border-right: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.sidebar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+/* 缩放画布:以固定基准宽排版,整块按 --side-scale 等比缩放。
+   底色必须是纯黑 #000 —— 头像视频的黑边、底部联系方式卡都压在 #000 上,
+   底色一旦抬到 #0a 以上,头图与背景之间就出现一道亮度台阶(分割线),整栏会"断开"。
+   所以纹理只能往"亮侧"叠:assets/bg-sidebar.avif = 512×1024 细砂贴图(52KB,q90),
+   只保留亮侧(一半像素正好是 0 = 纯黑),最大仅比纯黑亮 22 灰阶,远看纯黑、贴近才有沙感。
+   背景挂在画布上,随 transform 一起等比缩放;repeat-x 兜住超宽场景。 */
+.sidebar__canvas {
+  width: var(--side-base-w);
+  box-sizing: border-box;
+  padding: 0 22px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  background-color: #000;
+  background-image: url("../assets/bg-sidebar.avif");
+  background-size: 512px 1024px;
+  background-repeat: repeat-x;
+  transform: scale(var(--side-scale));
+  transform-origin: top left;
 }
 
 .sidebar__logo {
@@ -627,71 +622,9 @@ button {
   line-height: 1.6;
 }
 
-/* ========== 矮屏兜底:视口高 ≤720px 时再压一轮(2026-10-12 第 51 项)==========
-   用户要求:「左侧区域定高,尽量在极限情况下也不支持上下滑动」。
-   · 常规屏(视口 ≥760)靠上面那轮间距压缩就已经能塞进一屏,不进这个媒体查询。
-   · 但 1366×768 / 1280×800 / 1024×768 这类屏可视高只有 660~710px,按常规值
-     还差 130px 左右。此时若只靠 initSidebarFit() 收窄侧栏,要收到 ~193px 才装得下,
-     正文字号会掉到 7.9px(比加大之前还小),得不偿失。
-     → 所以改在「矮屏才生效」的一组紧凑值上再压一档,**字号保持不变**。
-   ────────────────────────────────────────────────────────
-    项目            常规        矮屏      省(@240px 侧栏)
-    头像裁切比例    832/1110    1 / 0.78  省 60px+
-    侧栏底部留白    14          8         6
-    联系卡内边距    上6 / 行2   4 / 0     16
-    各段间距        —           见下      ~18
-    简介/工作行高   1.60        1.50      ~5
-    荣誉行高        1.765       1.60      ~17
-   ────────────────────────────────────────────────────────
-   头像只是把 aspect-ratio 调扁(object-position 已锚定 top,只多裁掉画面下沿,
-   头部完整),等价于「更近一点的特写」,不换图、不缩放。
-
-   ★ 第 68 项:下面的间距全部跟着主阶梯换成了 em,并**保持主阶梯的形状**
-     (0.32 紧 / 0.50 段 / 1.55 板块 / 1.00+1.05 分隔线档 —— 相对关系与常规态一致,
-      只是整体各收≈28%)。这样矮屏也只是"更紧凑的同一套排版",不会退化成没有层级的糊面。
-     ⚠️ 数值按 max-height:720px 这一档标定:此时侧栏已收到 MIN=232(字号 ≈10.06px),
-        常规态的 2.15em 板块距在这里会顶不住一屏,所以收 28%。 */
-@media (max-height: 720px) {
-  .sidebar {
-    padding-bottom: 8px;
-  }
-  /* 矮屏(可视高 ≤720)是唯一还保留裁切的地方:整帧(1.334)在这一档要多占约 130px,
-     塞不进一屏,只能退回「更近一点的特写」。这是空间不够时的取舍,不是遗漏。 */
-  .sidebar__avatar img,
-  .sidebar__avatar video {
-    aspect-ratio: 1 / 0.78;
-  }
-  /* ★ 第 68 项(二次校准):这一档最初按"整体各收 28%"给成 1.55em 板块距,
-     实测结果是 17.6px,而这一档的正文行高是 1.5em = 17.0px —— **比值只有 1.03**,
-     等于把常规档刚修好的"板块距 > 行距"又压没了(常规档是 2.15 / 1.6 = 1.34)。
-     矮屏已经靠头像裁切省下 81px,不该再拿间距去换,所以这里按**比值**重新标定:
-       板块距 2.00em / 行高 1.5em = 1.33   分隔线档 (1.25+1.15) / 1.5 = 1.60
-     与常规档的 1.34 / 1.69 基本对齐 —— 矮屏看到的是"更紧凑的同一套节奏",不是糊面。 */
-  .side-about-title { margin-top: 0.50em; }
-  /* ★ 第 71 项:跟着常规档一起加松,但**只加一半** ——
-     矮屏的空间是从头像裁切(省 81px)里挤出来的,全量加(+0.60em ×2 ≈ +12px)会顶掉一屏。
-     这里各 +0.30em(字号 ≈10.06px,合计约 +6px),相对关系与常规档一致。 */
-  .side-name        { margin-top: 1.10em; }
-  .side-bio         { margin-top: 0.80em; line-height: 1.5; }
-  /* 第 70 项:分隔线已移除,原「.side-bio + .side-divider」1.25em 一档取消 */
-  .side-work-title  { margin-top: 2.00em; }  /* ★ 板块距(与 .side-honor-title 同档) */
-  .side-work-text   { margin-top: 0.32em; line-height: 1.5; }
-  .side-tags        { margin-top: 0.32em; }
-  .side-honor-title { margin-top: 2.00em; }
-  .side-honor-list  { margin-top: 0.32em; }
-  .side-honor-list li { line-height: 1.50; }
-  .side-honor-list + .side-edu-title { margin-top: 2.00em; }
-  .side-edu-text    { margin-top: 0.32em; line-height: 1.5; }
-  .side-edu-text + .side-divider { margin-top: 1.25em; }
-  /* ★ 第 69 项:方案 C 已经没有容器了,原来那两条 padding 覆写(4px 14px / 0)
-     不再适用 —— 矮屏只把板块距与行距各收一档,形态保持不变。
-     板块距与矮屏档的 .side-honor-title / .side-edu-title 同档(2.00em),
-     行距 0.42 → 0.34em。 */
-  .info-card--contact {
-    margin-top: 2.00em;
-    gap: 0.34em;
-  }
-}
+/* ========== 矮屏兜底已下线(2026-12-24) ==========
+   改为整栏按视口高度等比缩放后,矮屏不再裁切头像、也不再收紧间距 ——
+   所有元素随 --side-scale 同比例缩小,排版节奏与常规屏完全一致。 */
 
 /* --- 左侧栏横向分隔线 ---
    (DOM 里目前只挂了一条 —— 简介与「工作经历」之间那条;下面 .side-edu + .side-divider
@@ -2124,7 +2057,6 @@ button {
   border-radius: 8px;
   pointer-events: none;
   backface-visibility: hidden;
-  will-change: transform, opacity;
   box-shadow: 0 2px 10px rgba(0,0,0,0.18);
 }
 
@@ -2170,19 +2102,9 @@ button {
     rgba(29, 24, 40, 0.97) 50%,
     rgba(21, 18, 31, 0.98)
   );
-  /* 描边:8 向硬投影叠成 1px 发丝线,紧贴气泡实际轮廓;
-     投影建立浮起关系,极淡紫晕只托不起发光。 */
-  filter:
-    drop-shadow(1px 0 0 var(--ring))
-    drop-shadow(-1px 0 0 var(--ring))
-    drop-shadow(0 1px 0 var(--ring))
-    drop-shadow(0 -1px 0 var(--ring))
-    drop-shadow(1px 1px 0 var(--ring))
-    drop-shadow(-1px 1px 0 var(--ring))
-    drop-shadow(1px -1px 0 var(--ring))
-    drop-shadow(-1px -1px 0 var(--ring))
-    drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55))
-    drop-shadow(0 0 16px var(--bub-glow));
+  /* 圆角描边与投影跟随气泡盒，文字更新时无需重新计算滤镜。 */
+  box-shadow: 0 0 0 1px var(--ring), 0 12px 22px rgba(0, 0, 0, .55),
+    0 0 16px var(--bub-glow);
 
   /* 字号跟卡片标题,但不加粗(保持正文的"念出来"语气) */
   font-size: var(--fs-title);
@@ -2204,8 +2126,7 @@ button {
   transition:
     opacity 0.24s ease,
     transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.18),
-    visibility 0.24s linear,
-    filter 0.3s ease;
+    visibility 0.24s linear;
   pointer-events: none;
   z-index: 3;
 
@@ -2218,18 +2139,6 @@ button {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
-  /* hover 仅让浮起阴影略加深,描边/辉光保持安静,不抢戏 */
-  filter:
-    drop-shadow(1px 0 0 var(--ring))
-    drop-shadow(-1px 0 0 var(--ring))
-    drop-shadow(0 1px 0 var(--ring))
-    drop-shadow(0 -1px 0 var(--ring))
-    drop-shadow(1px 1px 0 var(--ring))
-    drop-shadow(-1px 1px 0 var(--ring))
-    drop-shadow(1px -1px 0 var(--ring))
-    drop-shadow(-1px -1px 0 var(--ring))
-    drop-shadow(0 14px 26px rgba(0, 0, 0, 0.58))
-    drop-shadow(0 0 16px var(--bub-glow));
 }
 
 /* 气泡文字:打字机流式加载,3 秒内打完、打完定格保持展示。
@@ -2307,53 +2216,24 @@ button {
   }
 }
 
-/* ===== 第 68 项:hover「小人 + 气泡 + 卡片」背后的「上升渐变」底衬 =====
-   用户:「这个蓝色区域(小人 + 气泡 + 下面的卡片),从卡片向上延展出一个模糊的渐变。
-          这个渐变有 60% 的透明度,然后高斯模糊。
-          目的是 hover 时能清晰地看到小人和气泡里的信息,让三者看起来是一个整体。」
-   ── 为什么需要它 ──
-   hover 时小人(.module-card::after)与气泡(.module-card__desc)浮在卡片**上方**,
-   背后是上一行卡片的内容 —— 上行若是亮图/花哨画面,气泡里的字与小人会被背景吃掉。
-   补一层「贴住卡片顶边、越往上越淡」的暗色渐变,把这块背景压下去 → 信息清晰;
-   渐变下缘与卡片顶边对齐 → 三者像从卡片"长"出来的一坨,而不是三块浮萍。
-   ── 几何(为什么是这几个数)──
-   · bottom: 100% → 元素底边 = 卡片顶边,与卡片顶边对齐,不侵入卡片内部。
-   · height: var(--glow-h, 190px) → 向上盖住小人(≈40px)+ 气泡(最高 3 行 ≈ 130px)。
-   · left/right 各外扩 var(--space-2) → 比卡片略宽,边缘不切在卡片宽度上。
-   ── 材质 ──
-   · 颜色取 --card-bg 同族的 #0f0f0f → 与卡片同一材质语言(不染紫,紫只留在边线上)。
-   · 渐变(自下而上):底部 = --glow-op(默认 0.6,即「60% 的不透明度」),
-     42% 处降到约一半,顶部全透明 —— 越往上越淡,像光晕自然消散。
-   · filter: blur(var(--glow-blur, 12px)) → 高斯模糊,把底边与左右边缘糊软;
-     用户说的「然后高斯模糊」= 这一层。模糊会让下缘往下渗约 1 个半径,
-     正好把卡片顶边那道线轻轻接住 —— 这是"整体感"的来源。
-   · z-index: 2 → 压过卡片内容(.module-card > * 是 z-index:1),
-     但被小人(4)与气泡(3)盖住,始终在最底层当"影子"。
-   · 只在 hover 淡入,节奏与小人/气泡一致。
-   ── ⚠️ 与第 64/66 项「颈部磨砂层」的区别(别再搞混)──
-   第 64 项那层填的是「气泡底边 ↔ 卡片顶边」那 8px 缝隙、并糊卡片自身的顶边线,
-   第 66 项已按用户要求整块删除、明令不许加回。本层**不是它**:
-   本层底边压在卡片顶边**之上**、主体在卡片**上方**(背景区),只负责压暗浮层背后的背景,
-   不填缝隙、不当磨砂、不单独糊卡片顶边那道线(仅 blur 的自然渗色,极轻)。 */
+/* 气泡下方的柔和衬底，以径向渐变绘制。 */
 .module-card__glow {
   /* ── 参数(都在这里,想调只动这四行)── */
   --glow-rgb: 15, 15, 15;   /* 渐变颜色:默认 = 卡片底色 #0f0f0f(中性压暗)。
                                想换成品牌紫把三个数改成 107, 63, 224 即可。 */
   --glow-op: 0.6;           /* 用户要的「60% 的透明度」= 渐变最浓处的不透明度 */
-  --glow-blur: 12px;        /* 高斯模糊半径 */
   --glow-h: 190px;          /* 向上延展的高度(盖住小人 40px + 气泡最高 ~130px) */
   position: absolute;
   left: calc(-1 * var(--space-2));
   right: calc(-1 * var(--space-2));
   bottom: 100%;
   height: var(--glow-h);
-  background: linear-gradient(
-    to top,
+  background: radial-gradient(
+    ellipse farthest-side at center bottom,
     rgba(var(--glow-rgb), var(--glow-op)) 0%,
     rgba(var(--glow-rgb), calc(var(--glow-op) * 0.5)) 42%,
     rgba(var(--glow-rgb), 0) 100%
   );
-  filter: blur(var(--glow-blur));
   opacity: 0;
   transition: opacity 0.26s ease;
   pointer-events: none;
@@ -2428,13 +2308,8 @@ button {
     /* 压在卡片内容(z-index:1)之上、气泡(3)与小人(4/5)之下 —— 描边永远不该盖住浮层 */
     z-index: 2;
   }
-  /* hover 才点亮;drop-shadow 跟着 mask 的 alpha 走,所以光晕形状 = 描边形状(贴边、不发散) */
   .module-card:hover .module-card__edge {
     opacity: 1;
-    filter:
-      drop-shadow(0 0 3px rgba(255, 250, 255, 0.95))
-      drop-shadow(0 0 8px rgba(214, 178, 255, 0.85))
-      drop-shadow(0 0 20px rgba(150, 100, 255, 0.65));
   }
   @media (prefers-reduced-motion: reduce) {
     .module-card__edge { transition: none; }
@@ -2758,103 +2633,87 @@ button {
   position: relative; /* 保留:让轴线/节点的绝对定位子元素有定位参考 */
 }
 
-/* ===== 第 75 项:同排卡片「有关联」的整排呼应(2026-10-20 · 第三版「行框」) =====
-   用户(第一版):「hover 三张中的一张时,整个一排要有响应 —— 微微紫色,
-                  弱到不抢前景卡片的 hover;目的是提醒这三张是有关联的。」
-   用户(第三版):「一排的整体感不够明显,换个响应效果,要有一排的感觉,同时符合整体设计。」
-   ── 前两版为什么不行 ──
-   两团「从轴线往上渗的紫雾」再怎么加浓,本质都是**背景晕染** —— 没有边界,
-   眼睛读不出"这是一个整体"。整体感必须靠**边界**建立。
-   ── 这一版:行框(包住「组标题 + 3 张卡 + 时间轴」的圆角容器)──
-   ① 1px 紫色细描边 —— 与卡片 hover 的紫描边同族(那边 0.5,这里 0.30),
-      语言一致但弱一档,前景卡片仍然最响;
-   ② 极淡紫底 + 底部锚定的径向渐变 —— 紫意从轴线一侧渗上来,保留"时间轴呼应";
-   ③ 轴线提亮 + 外发光、节点提亮 —— 落点仍在时间轴;
-   ④ 组标题轻微染紫 —— 把标题也拉进"这一排";
-   ⑤ 出现时 0.992 → 1 的轻微「合拢」动势,不抢戏。
-   ★ 17:25 微调(用户:「你改一下试试吧」):描边 .30 → **.42**、底色 .05 → **.07**、
-     底部紫晕峰值 .14 → **.18**、外发光 .10 → .14 并补一层 inset 内晕。
-   ★ 17:35(用户):撤掉左侧 3px 紫色竖脊 —— 改成「hover 的那张卡,对应的时间轴圆点
-     放大回应」(见本节末尾 .mt-node.is-hot) —— 用一个明确的空间对应关系讲"这一排",
-     比一条装饰竖线更贴合时间轴的语言。其余不变。
-   ── HTML 结构 ──
-   这一排被包进了 .row-unit(卡片组 + 时间轴),行框就是它的 ::before;
-   没有 .row-unit 的排不参与(全站仅「装扮生态建设」这一排)。
-   ── 触发 ──
-   js 给 .row-unit 加 .is-linked(见 js/main.js 的 initRowLink),这里只做纯视觉。
-   ── 几何约束 ──
-   · 左溢出 -10px 不会造成横向滚动(LTR 下左/上方向的溢出不可滚动);
-     右缘仍留在内容宽之内,不会给 .content__scroll 制造多余滚动范围。
-   · 行框左缘 = 卡片左缘外扩 10px、右缘 = 卡片右缘外扩 10px → 两侧描边都露得出来,
-     否则边框会被不透明的卡片压住看不见。 */
-.row-unit {
+/* 卡片聚焦时，整排底色向四周渐隐。 */
+:is(.row-unit, .business-steps) {
   position: relative;
 }
-.row-unit::before {
+:is(.row-unit, .business-steps)::before {
   content: "";
   position: absolute;
-  left: -10px;
-  right: calc(var(--space-4) - 10px);
-  top: -12px;
-  bottom: -14px;
-  border-radius: 26px;
-  border: 1px solid rgba(122, 28, 250, 0.42);
-  background-color: rgba(122, 28, 250, 0.07);
-  background-image:
-    /* 底部锚定的紫晕:紫意从轴线一侧渗上来 */
-    radial-gradient(
-      78% 62% at 50% 100%,
-      rgba(122, 28, 250, 0.18) 0%,
-      rgba(122, 28, 250, 0.06) 52%,
-      rgba(122, 28, 250, 0) 78%
-    );
-  box-shadow:
-    0 0 26px rgba(122, 28, 250, 0.14),
-    inset 0 0 34px rgba(122, 28, 250, 0.05);
+  inset: -20px 0 -24px -16px;
+  border-radius: 0;
+  background: linear-gradient(180deg, #43344fb8, #302638da 46%, #493853dc 87%, #33283bae);
+  mask-image:
+    linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent),
+    linear-gradient(to bottom, transparent, black 36px, black calc(100% - 36px), transparent);
+  mask-composite: intersect;
   opacity: 0;
-  transform: scale(0.992);
-  transform-origin: 50% 62%;
-  transition: opacity 0.34s ease, transform 0.34s ease;
+  transition: opacity 0.34s ease;
   pointer-events: none;
   z-index: 0; /* 卡片 / 时间轴元素都是 positioned 且在其后 → 永远压在行框之上 */
 }
-.row-unit.is-linked::before {
+.row-unit.is-linked::before,
+.business-steps:has(.module-card:is(:hover, :focus-visible))::before {
   opacity: 1;
-  transform: scale(1);
 }
-/* 组标题轻微染紫:把标题也纳进"这一排" */
-.row-unit .group-caption {
-  transition: color 0.34s ease;
+/* 同一条时间轴串起三张卡，用明暗区分当前阶段。 */
+:is(.row-unit, .business-steps) .module-card[data-modal] {
+  transition: opacity .26s ease, filter .26s ease, transform .26s ease,
+              box-shadow .26s ease, border-color .26s ease;
 }
-.row-unit.is-linked .group-caption {
-  color: rgba(198, 162, 255, 0.96);
+.row-unit .mt-marker,
+.row-unit .mt-divider,
+.row-unit .mt-node {
+  transition: opacity .28s ease, filter .28s ease;
 }
-/* 轴线(含流光层)与节点:只提亮,不改动画里的任何属性 */
-.module-timeline .mt-divider::before,
-.module-timeline .mt-node::before,
-.module-timeline .mt-node::after {
-  transition: filter 0.34s ease;
+.row-unit.is-linked .module-card:not(:hover):not(:focus-visible),
+.business-steps:has(.module-card:is(:hover, :focus-visible)) .module-card:not(:hover):not(:focus-visible) {
+  opacity: .72;
+  filter: saturate(.5) brightness(.81);
 }
-.row-unit.is-linked .module-timeline .mt-divider::before {
-  /* 提亮 + 一层外发光:整条轴线「被点名」,是整排呼应里最强的落点 */
-  filter: brightness(1.24) saturate(1.12)
-    drop-shadow(0 0 7px rgba(140, 50, 252, 0.42));
+:is(.row-unit, .business-steps) .module-card[data-modal]:is(:hover, :focus-visible) {
+  transform: translateY(-5px);
+  border-color: #e7dcef;
+  box-shadow: 0 0 0 1px #dcc5ebb0, 0 8px 24px #b08ac942, 0 14px 28px #0008;
 }
-.row-unit.is-linked .module-timeline .mt-node::before {
-  filter: brightness(1.3) drop-shadow(0 0 6px rgba(150, 60, 255, 0.35));
+:is(.row-unit, .business-steps) .module-card__edge {
+  filter: saturate(.18);
 }
-.row-unit.is-linked .module-timeline .mt-node::after {
-  filter: brightness(1.2);
+.row-unit.is-linked .mt-divider {
+  filter: saturate(.27);
 }
-/* ===== 17:35(第 76 项 v3 重写):hover 卡片 → 对应圆点「放大 + 呼吸」=====
-   卡片列与时间轴列一一对应(都是 3 列、同一套 column-gap),所以第 n 张卡
-   ↔ 第 n 个 .mt-node。js 给对应节点挂 .is-hot。
-   ★ 独立于小人的鼠标交互:尺寸(12px)与呼吸节奏(tl-dot-breath)和
-     .is-live 完全同一套 —— 规范化,不另起炉灶;差异只剩辉光更亮一档
-     (filter 提亮,不在 keyframes 里,与呼吸不打架)。
-     同时命中时 hover 优先(选择器权重更高),移开后回落到小人所在的呼吸态。
-   ⚠ 必须保留 translate(-50%,-50%):它把圆点的几何中心对到 0×0 锚点上,
-     漏掉它圆点会整体偏移半个直径。 */
+.row-unit.is-linked .mt-node {
+  filter: saturate(.3);
+}
+.row-unit.is-linked .mt-node:not(.is-hot),
+.row-unit.is-linked .mt-marker:not(.is-hot) {
+  opacity: .56;
+}
+.row-unit .mt-marker {
+  justify-self: stretch;
+}
+.row-unit .mt-marker::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  bottom: calc(100% + 8px + clamp(4.5px, .475vw, 6.5px) - 1px);
+  left: 0;
+  width: 100%;
+  height: calc(var(--card-gap) + 12px);
+  background: linear-gradient(0deg, #cbb0df50, transparent);
+  border-bottom: 2px solid #e6d6ef;
+  opacity: 0;
+  transition: opacity .24s ease;
+}
+.row-unit .mt-marker.is-hot::after {
+  opacity: 1;
+}
+.row-unit .mt-marker.is-hot .tl-mark__span {
+  color: #f4f3fa;
+}
+.row-unit .mt-marker.is-hot::before {
+  background: #bcb7d5;
+}
 .row-unit .mt-node::before {
   transition:
     transform 0.3s ease,
@@ -2866,12 +2725,17 @@ button {
 .row-unit.is-linked .module-timeline .mt-node.is-hot::before {
   width: 12px;
   height: 12px;
-  filter: brightness(1.35) drop-shadow(0 0 12px rgba(150, 60, 255, 0.6));
-  animation: tl-dot-breath 1.15s ease-in-out 0.3s infinite;
+  animation: none;
+  background: #eeeef8;
+  box-shadow: 0 0 0 4px #d4bde23d, 0 0 12px #d7bddf55;
 }
 @media (prefers-reduced-motion: reduce) {
-  .row-unit::before,
-  .row-unit .group-caption,
+  :is(.row-unit, .business-steps)::before,
+  :is(.row-unit, .business-steps) .module-card[data-modal],
+  .row-unit .mt-marker::after,
+  .row-unit .mt-marker,
+  .row-unit .mt-divider,
+  .row-unit .mt-node,
   .module-timeline .mt-divider::before,
   .module-timeline .mt-node::before,
   .module-timeline .mt-node::after {
@@ -2885,7 +2749,7 @@ button {
      保证标记左缘 = 卡片左缘 */
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--card-gap);
-  row-gap: 8px;
+  row-gap: var(--axis-label-gap);
   /* 标记视觉高度 = 旧尺寸 clamp(14px,1.5vw,24px) × 0.6837
      (0.6837 = 268/392,切图裁掉上下透明留白后的等效系数,
       保证裁切前后圆点直径/字号完全一致) */
@@ -2903,6 +2767,13 @@ button {
    发白的半透带,读起来"硬"且抢戏。现在轨道本身就是那根紫色光带
    (流光由 ::before 承担),整条线统一降到 50% 不透明度。
    ────────────────────────────────────── */
+:root {
+  --axis-line-height: 1.5px;
+  --axis-tick-height: 4px;
+  --axis-ticks: repeating-linear-gradient(90deg, #a97bff61 0 1px, transparent 1px 9px);
+  --axis-line: linear-gradient(90deg, #be82fff2, #9b46ff94 42%, #7a1cfa3d);
+  --axis-label-gap: 8px;
+}
 .cg-divider,
 .mt-divider {
   position: relative;
@@ -2945,20 +2816,9 @@ button {
         rgba(214, 178, 255, 0.36) 52.5%,
         transparent 57%
       ),
-    /* ② 短刻度:每 9px 一根,1px 宽 / 4px 高(最细档,长刻度已删) */
-    repeating-linear-gradient(
-        90deg,
-        rgba(169, 123, 255, 0.38) 0 1px,
-        transparent 1px 9px
-      ),
-    /* ① 轴线本体:左亮 → 右暗 */
-    linear-gradient(
-        90deg,
-        rgba(190, 130, 255, 0.95) 0%,
-        rgba(155, 70, 255, 0.58) 42%,
-        rgba(122, 28, 250, 0.24) 100%
-      );
-  background-size: 220% 5px, 100% 4px, 100% 1.5px;
+    var(--axis-ticks),
+    var(--axis-line);
+  background-size: 220% 5px, 100% var(--axis-tick-height), 100% var(--axis-line-height);
   background-position: 200% 50%, 0 50%, 0 50%;
   background-repeat: no-repeat;
   animation: tl-stream 3.5s linear infinite;
@@ -3013,7 +2873,8 @@ button {
                      两处一起构成"长短交替"的节奏感。
    ────────────────────────────────────── */
 .cg-marker,
-.mt-marker {
+.mt-marker,
+.business-step__name {
   position: relative;
   justify-self: start; /* 左对齐于列 = 与卡片左缘、节点严格对齐 */
   align-self: start;   /* 顶部贴近上方轴线 */
@@ -3047,7 +2908,8 @@ button {
     rgba(122, 28, 250, 0.26) 100%
   );
 }
-.tl-mark__span {
+.tl-mark__span,
+.business-step__name {
   font-size: var(--fs-tl-span);
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -3355,36 +3217,6 @@ button {
   }
 }
 
-/* ========== 可点击的履历卡片(D8 → 二级页面) ==========
-   ★ 2026-12-04:只有 D8 这张接了 data-modal,其余仍是纯展示图。
-   ─ 反馈只给 filter,不给 transform:卡片正被像素小人「顶」时跑的是
-     tl-card-bump 关键帧动画(占着 transform),hover 再叠 transform 会打架;
-     filter 与动画里的 drop-shadow 同属性,但动画优先级更高,冲突时也只弱一档,可接受。
-   ─ 焦点环用品牌紫,与全站 focus-visible 一致。 */
-.cg-card--link {
-  cursor: pointer;
-}
-.cg-card--link:hover {
-  /* 这些履历卡片是「透明底 + 文字」的切图,没有实体边框,所以 hover 不能靠描边;
-     用提亮 + 一圈品牌紫辉光让文字自己亮起来,才是能被看见的反馈 */
-  filter: drop-shadow(0 0 7px rgba(150, 110, 255, 0.9)) brightness(1.16);
-}
-.cg-card--link:active {
-  filter: drop-shadow(0 0 4px rgba(150, 110, 255, 0.7)) brightness(1.02);
-}
-.cg-card--link:focus-visible {
-  outline: 2px solid #6b3fe0;
-  outline-offset: 4px;
-  border-radius: 10px; /* 切图本身圆角 ≈ 8px,描边跟着圆一点 */
-}
-
-/* D8 二级页面的占位说明:small 单独起一行,否则会和主句挤在同一行
-   (共享的 .tab-placeholder 是给别的弹层用的,这里按 id 收口,不改通用样式) */
-#modal-pcg-d8 .tab-placeholder small {
-  display: block;
-  margin-top: 8px;
-}
-
 /* ========== Toast ========== */
 .toast {
   position: fixed;
@@ -3555,8 +3387,7 @@ button {
 
 /* 卡片激活态(hover):整个 article 区域可点击,显示高亮 */
 .module-card[data-modal] {
-  transition: background 0.28s ease, box-shadow 0.28s ease,
-    border-color 0.28s ease, transform 0.2s ease;
+  transition: background 0.28s ease, border-color 0.28s ease, transform 0.2s ease;
 }
 /* ★ 这里原来是 background:#ffffff(整卡翻白)。
    卡片底色已是深黑、展示区也改成同色后,再翻白就会出现"上半块黑、下半块白"的割裂;
@@ -4429,6 +4260,10 @@ button {
        直接不加载 105KB 的贴图,底色保持纯黑(与桌面同色)。 */
     background-image: none;
   }
+  .sidebar__canvas {
+    display: contents; /* 手机端让位:所有子元素直接参与 .sidebar 顶栏的 flex 布局 */
+    background-image: none;
+  }
   .sidebar.is-open { overflow: visible; }
   .sidebar__avatar {
     width: 52px;
@@ -4622,10 +4457,10 @@ button {
 @media (min-width: 561px) {
   .sidebar {
     height: 100vh;
-    width: clamp(232px, 28.9vh, 460px);
-    flex: 0 0 clamp(232px, 28.9vh, 460px);
-    padding-top: 0;
-    gap: 0;
+    /* JS 失效兜底:宽度仍随视口高度等比变化,不设上下限;
+       JS 就绪后会写精确的内联 width / flex-basis 与 --side-scale。 */
+    width: 28.2vh;
+    flex: 0 0 28.2vh;
   }
   .sidebar__avatar {
     margin: 0 -22px;
@@ -4643,5 +4478,178 @@ button {
      @media (max-height:720px) 的 .side-about-title{margin-top:.50em} */
   .sidebar .side-about-title {
     margin-top: 0;
+  }
+}
+
+/* 公司荣誉下的项目分组 */
+.company-projects__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.company-projects__nav {
+  display: flex;
+  gap: clamp(4px, .55vw, 8px);
+  width: min(100%, 436px);
+  margin-left: auto;
+  pointer-events: auto;
+}
+.project-thumb {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  aspect-ratio: 1.72;
+  border: 1px solid #ffffff47;
+  border-radius: 7px;
+  background: #101014;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: .78;
+  transition: opacity .16s, border-color .16s;
+}
+.project-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.project-thumb img:not(:only-child) {
+  width: 52%;
+  height: 72%;
+  top: 14%;
+  border-radius: 3px;
+}
+.project-thumb img:nth-child(2) { left: 48%; }
+.project-thumb img:nth-child(3) { left: 24%; top: 25%; }
+.project-thumb:hover,
+.project-thumb:focus-visible {
+  opacity: 1;
+  border-color: #dccbff;
+  outline: 2px solid #aa82f2;
+  outline-offset: 1px;
+}
+@media (max-width: 560px) {
+  .project-thumb { min-height: 32px; }
+}
+
+.company-projects__strip {
+  /* 为卡片上方的说明气泡和两侧描边留出空间，保持卡片与常规行对齐。 */
+  margin: -96px -4px 0;
+  padding: 96px 4px 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.company-projects__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.company-projects__strip > .module-card {
+  flex-shrink: 0;
+}
+
+#modal-pcg-d8 .detail-modal__tab {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pcg-card-banner {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 每个阶段与对应项目共用一列，窄屏时沿纵向阅读。 */
+.business-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+.business-step {
+  position: relative;
+  flex: 0 0 calc((100% - 2 * var(--card-gap)) / 3);
+  min-width: 200px;
+}
+.business-step__name {
+  justify-self: stretch;
+  margin-top: var(--card-gap);
+  padding-top: calc(clamp(9px, 0.95vw, 13px) + var(--axis-label-gap));
+}
+.business-step__name span {
+  color: #be82ff;
+  font-variant-numeric: tabular-nums;
+}
+.business-step__name span::before {
+  content: "";
+  position: absolute;
+  top: calc(clamp(9px, 0.95vw, 13px) + var(--axis-label-gap) + 1px);
+  left: -1px;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: linear-gradient(#be82fff2, #7a1cfa42);
+}
+.business-step__name::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--card-gap)) auto 0;
+  height: clamp(9px, 0.95vw, 13px);
+  background-image: var(--axis-ticks), var(--axis-line);
+  background-size: 100% var(--axis-tick-height), 100% var(--axis-line-height);
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.business-step:last-child .business-step__name::before {
+  right: 0;
+}
+.business-step__name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(clamp(9px, 0.95vw, 13px) / 2);
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #b373ff;
+  border-radius: 50%;
+  background: #403054;
+  box-shadow: 0 0 6px #7a1cfa66;
+  pointer-events: none;
+}
+.business-step:has(.module-card:is(:hover, :focus-visible)) .business-step__name::after {
+  background: #f5ebff;
+  box-shadow: 0 0 0 2px #b373ff55, 0 0 8px #be82ff;
+}
+.business-steps:has(.module-card:is(:hover, :focus-visible))
+.business-step:not(:has(.module-card:is(:hover, :focus-visible))) .business-step__name {
+  color: #a09ba9;
+}
+.business-step:has(.module-card:is(:hover, :focus-visible)) .business-step__name {
+  color: #ebdff5;
+}
+@container (max-width: 644px) {
+  .business-step .business-step__name::before { right: 0; }
+}
+@media (max-width: 560px) {
+  .business-step { position: relative; flex-basis: 100%; min-width: 0; }
+  .business-step:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    top: 100%;
+    left: 7px;
+    color: #baa5ee;
+    line-height: var(--card-gap);
   }
 }

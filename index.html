@@ -40,11 +40,50 @@
   </style>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/motion-extras.css" />
+  <style>
+/* 仅调节项目封面，视频与首帧共用同一色彩映射。 */
+.module-card[data-modal="modal-skin-agent"] .module-card__img,
+.module-card[data-modal="modal-member"] .module-card__img,
+.module-card[data-modal="modal-pc-ad"] .module-card__img {
+  filter: var(--banner-tone);
+}
+.module-card[data-modal="modal-skin-agent"] { --banner-tone: url("#skin-agent-tone"); }
+.module-card[data-modal="modal-member"] { --banner-tone: url("#member-tone"); }
+.module-card[data-modal="modal-pc-ad"] { --banner-tone: url("#ad-tone"); }
+  </style>
 </head>
 <body>
+  <!-- 体系图共用冷灰底色和银紫高光，按原素材亮度校准暗部。 -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <filter id="skin-agent-tone" color-interpolation-filters="sRGB">
+        <feColorMatrix values="
+          .37 .67 .04 0 -.016
+          .20 .80 .10 0 -.009
+          .12 .65 .36 0 -.008
+          0 0 0 1 0" />
+      </filter>
+      <filter id="member-tone" color-interpolation-filters="sRGB">
+        <feColorMatrix values="
+          .64 .40 .04 0 .002
+          .19 .84 .05 0 .012
+          .12 .36 .60 0 -.004
+          0 0 0 1 0" />
+      </filter>
+      <filter id="ad-tone" color-interpolation-filters="sRGB">
+        <feColorMatrix values="
+          .43 .65 .04 0 -.053
+          .16 .87 .09 0 -.042
+          .14 .50 .48 0 -.022
+          0 0 0 1 0" />
+      </filter>
+    </defs>
+  </svg>
+
   <div class="app">
     <!-- ============ 左侧固定黑底区域 ============ -->
     <aside class="sidebar" id="sidebar">
+      <div class="sidebar__canvas">
       <div class="sidebar__avatar">
         <video
           src="assets/avatar-video.mp4"
@@ -124,6 +163,7 @@
           </div>
         </div>
       </div>
+      </div>
     </aside>
 
     <!-- ============ 右侧可滚动区域 ============ -->
@@ -141,8 +181,8 @@
                折射叠回来留的挂点,当前不影响任何渲染。 -->
           <span class="tab-drop" aria-hidden="true"><span class="tab-drop__body" data-glass-host></span></span>
           <a href="#tl-career" class="tab active" data-glass-skip data-target="tl-career" data-label="工作经历">工作经历</a>
-          <a href="#tl-company" class="tab" data-glass-skip data-target="tl-company" data-label="AI智能体应用">AI智能体应用</a>
-          <a href="#tl-revenue" class="tab" data-glass-skip data-target="tl-revenue" data-label="0-1复杂系统">0-1复杂系统</a>
+          <a href="#tl-company" class="tab" data-glass-skip data-target="tl-company" data-label="AI应用场景探索">AI应用场景探索</a>
+          <a href="#tl-revenue" class="tab" data-glass-skip data-target="tl-revenue" data-scroll-target="company-business-title" data-label="0-1复杂系统">0-1复杂系统</a>
           <a href="#tl-views" class="tab" data-glass-skip data-target="tl-views" data-label="数据驱动增长">数据驱动增长</a>
           <a href="#tl-patents" class="tab" data-glass-skip data-target="tl-patents" data-label="我的荣誉">我的荣誉</a>
         </div>
@@ -168,24 +208,7 @@
                 <div class="career-grid">
                   <!-- Row 1: 公司卡片(置顶) -->
                   <img class="cg-card" src="assets/career-card-d9-v5.avif" alt="腾讯CSIG-D9 搜狗输入法 商业化交互设计" />
-                  <!-- ★ 2026-12-04:D8 卡片接入二级页面(交互结构与 AI陪伴/pc-ad 一致:3 个页签 + 关闭按钮)。
-                       只加属性、不改 DOM 层级 —— 像素小人靠 .cg-card 的 offsetLeft 量几何,
-                       一旦套 <button> 外壳会改变网格项,小人的顶卡片落点就全错位。 -->
-                  <img
-                    class="cg-card cg-card--link"
-                    src="assets/career-card-d8-v5.avif"
-                    alt="腾讯PCG-D8 PCG大数据中台 DE/DS工具交互设计"
-                    data-modal="modal-pcg-d8"
-                    role="button"
-                    tabindex="0"
-                    aria-haspopup="dialog"
-                    aria-label="查看 腾讯PCG-D8 大数据中台 DE/DS 工具交互设计 详情"
-                  />
-                  <!-- D8 hover 气泡：文本与流式打字逻辑同作品集 module-card__desc；
-                       用视口定位跟随卡片，避开 .module-scroll 的 overflow-y:hidden 裁剪 -->
-                  <div class="cg-card-bubble" aria-hidden="true">
-                    <p class="cg-card-bubble__desc">用度量标准量化体验、用组件库统一范式，让中台产品体验连贯一致</p>
-                  </div>
+                  <img class="cg-card" src="assets/career-card-d8-v5.avif" alt="腾讯PCG-D8 PCG大数据中台 DE/DS工具交互设计" />
                   <img class="cg-card" src="assets/career-card-d7-v5.avif" alt="腾讯PCG-D7(并入QQ浏览器) 搜狗浏览器 PC/移动双端交互设计" />
                   <img class="cg-card" src="assets/career-card-d6-v5.avif" alt="腾讯CSIG-D6(并入腾讯地图) 搜狗地图 公共出行/综搜交互设计" />
                   <!-- Row 2: 分割线(中间) + 时间节点(零尺寸锚点,由 ::after 垂出细引导线,逐个对齐列左缘) -->
@@ -214,16 +237,12 @@
                   <!-- 像素小人:沿轨道左右来回走,走到时间节点就跳起把上方卡片顶一下
                        几何/帧号由 js/main.js 写内联样式,外观见 css/style.css 的 .tl-walker -->
                   <div class="tl-walker" aria-hidden="true"></div>
-                  <!-- 散点流光：定位在 D8 卡片所在列(红框区域)，由 JS 按卡片几何自动定位 -->
-                  <div class="dot-flow" id="dot-flow" aria-hidden="true">
-                    <canvas class="dot-flow__canvas"></canvas>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- ===== Row 2: 3 公司荣誉 (AI智能体应用) ===== -->
+          <!-- ===== Row 2: 3 公司荣誉 (AI应用场景探索) ===== -->
           <div class="tl-row" id="tl-company">
             <div class="tl-label">
               <img src="assets/data-3-company-v2.avif" alt="3 公司荣誉" />
@@ -240,17 +259,12 @@
                 </p>
               </div>
 
-              <!-- Group 1: AI 应用场景 / 商业模式 / AIGC工具 -->
-              <div class="module-group">
-                <!-- 组标题:原为左侧竖排切图(assets/group-title-ai-scene.avif),已改为
-                     卡片组前的纯文本标题,样式与「装扮生态建设」(.mt-caption) 完全一致 -->
-                <p class="group-caption">AI应用场景挖掘</p>
-                <div class="module-group__tags">
-                  <span class="module-tag"># AI应用场景挖掘</span>
-                  <span class="module-tag"># AI商业模式探索</span>
-                  <span class="module-tag"># AIGC工具落地</span>
+              <section class="module-group company-projects" aria-labelledby="company-ai-title">
+                <div class="company-projects__heading">
+                  <h2 class="group-caption" id="company-ai-title">AI应用场景探索</h2>
+                  <nav class="company-projects__nav" aria-label="按缩略图定位 AI 项目"></nav>
                 </div>
-                <div class="module-group__cards">
+                <div class="module-group__cards company-projects__strip" id="company-ai-cards">
                   <article class="module-card" data-modal="modal-cifa" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看词服务详情">
                     <h3 class="module-card__title module-card__title--star">输入即搜索-AI搜索</h3>
                     <div class="module-card__img module-card__img--spiral" aria-label="输入即搜索-AI搜索 展示卡片">
@@ -320,32 +334,6 @@
                       <span>移动双端</span>
                     </div>
                   </article>
-                </div>
-              </div>
-
-              <!-- Group 2: Agent 商业化 / 工作流 -->
-              <div class="module-group">
-                <!-- 组标题:原为切图 assets/group-title-agent.avif,已改为文本 -->
-                <p class="group-caption">Agent商业化探索</p>
-                <div class="module-group__tags">
-                  <span class="module-tag"># Agent商业化探索</span>
-                  <span class="module-tag"># Agent工作流搭建</span>
-                </div>
-                <div class="module-group__cards">
-                  <article class="module-card" data-modal="modal-agent-dist" role="button" tabindex="0">
-                    <h3 class="module-card__title module-card__title--star">Agent服务找人</h3>
-                    
-                    <div class="module-card__img"><video class="gif-fallback"  muted loop playsinline width="960" height="480" poster="assets/card-agent-dist-poster.avif" aria-label="Word 中 Agent 插入流程演示" preload="none"><source src="assets/card-agent-dist.mp4" type="video/mp4" /></video></div>
-                    <p class="module-card__desc">让Agent在用户任务卡点处主动介入，开辟"需求即分发"的新场景</p>
-                    <div class="module-card__tags">
-                      <span class="module-card__tag">#利用Agent分发APP</span>
-                    </div>
-                    <div class="module-card__meta">
-                      <span>应用分发</span>
-                      <span class="module-card__meta-sep">|</span>
-                      <span>Windows端</span>
-                    </div>
-                  </article>
 
                   <article class="module-card" data-modal="modal-skin-agent" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看自动化生产皮肤Agent详情">
                     <h3 class="module-card__title">自动化生产皮肤Agent</h3>
@@ -361,17 +349,7 @@
                       <span>后台工具</span>
                     </div>
                   </article>
-                </div>
-              </div>
 
-              <!-- Group 3: 元宝分发机会点挖掘 -->
-              <div class="module-group">
-                <!-- 组标题:原为切图 assets/group-title-yuanbao.avif,已改为文本 -->
-                <p class="group-caption">元宝分发机会点挖掘</p>
-                <div class="module-group__tags">
-                  <span class="module-tag"># 元宝分发机会点挖掘</span>
-                </div>
-                <div class="module-group__cards">
                   <article class="module-card" data-modal="modal-yuanbao-dist" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看元宝导流-创新分发详情">
                     <h3 class="module-card__title module-card__title--star">元宝导流-创新分发</h3>
                     
@@ -385,6 +363,21 @@
                       <span>应用分发</span>
                       <span class="module-card__meta-sep">|</span>
                       <span>移动双端、Windows端</span>
+                    </div>
+                  </article>
+
+                  <article class="module-card" data-modal="modal-agent-dist" role="button" tabindex="0">
+                    <h3 class="module-card__title module-card__title--star">Agent服务找人</h3>
+                    
+                    <div class="module-card__img"><video class="gif-fallback"  muted loop playsinline width="960" height="480" poster="assets/card-agent-dist-poster.avif" aria-label="Word 中 Agent 插入流程演示" preload="none"><source src="assets/card-agent-dist.mp4" type="video/mp4" /></video></div>
+                    <p class="module-card__desc">让Agent在用户任务卡点处主动介入，开辟"需求即分发"的新场景</p>
+                    <div class="module-card__tags">
+                      <span class="module-card__tag">#利用Agent分发APP</span>
+                    </div>
+                    <div class="module-card__meta">
+                      <span>应用分发</span>
+                      <span class="module-card__meta-sep">|</span>
+                      <span>Windows端</span>
                     </div>
                   </article>
 
@@ -404,7 +397,79 @@
                     </div>
                   </article>
                 </div>
-              </div>
+              </section>
+
+              <section class="module-group company-projects" aria-labelledby="company-business-title">
+                <h2 class="group-caption" id="company-business-title">B端体系化设计</h2>
+                <ol class="module-group__cards business-steps" aria-labelledby="company-business-title">
+                  <li class="business-step">
+                    <article class="module-card" data-modal="modal-pcg-model" role="button" tabindex="0" aria-haspopup="dialog">
+                      <h3 class="module-card__title">体验度量模型搭建</h3>
+                      <div class="module-card__img">
+                        <picture class="pcg-card-banner">
+                          <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-pcg-model-poster.webp" />
+                          <img src="assets/banner-pcg-model-poster.webp" data-motion-src="assets/banner-pcg-model.webp" alt="欧拉体验度量示意，展示任务完成率、首屏渲染时间和用户满意度" loading="lazy" decoding="async" width="640" height="320" />
+                        </picture>
+                      </div>
+                      <p class="module-card__desc">定义 T-CX 体验度量模型，形成五阶段七步搭建路径与指标计分方法，让问题可量化、价值可对标</p>
+                      <div class="module-card__tags">
+                        <span class="module-card__tag">#体验度量</span>
+                        <span class="module-card__tag">#指标体系</span>
+                      </div>
+                      <div class="module-card__meta">
+                        <span>体验度量</span>
+                        <span class="module-card__meta-sep">|</span>
+                        <span>数据中台</span>
+                      </div>
+                    </article>
+                    <div class="business-step__name"><span aria-hidden="true">01</span>制定指标体系</div>
+                  </li>
+                  <li class="business-step">
+                    <article class="module-card" data-modal="modal-pcg-nps" role="button" tabindex="0" aria-haspopup="dialog">
+                      <h3 class="module-card__title">业务NPS评估</h3>
+                      <div class="module-card__img">
+                        <picture class="pcg-card-banner">
+                          <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-pcg-nps-poster.webp" />
+                          <img src="assets/banner-pcg-nps-poster.webp" data-motion-src="assets/banner-pcg-nps.webp" alt="欧拉平台 2022 Q1 NPS 为 30.3%，推荐者 84 人、中立者 90 人、贬损者 24 人" loading="lazy" decoding="async" width="640" height="320" />
+                        </picture>
+                      </div>
+                      <p class="module-card__desc">设计指标先行摸底，用指标说明问题面与改进效果，支撑中台体验常态化迭代。</p>
+                      <div class="module-card__tags">
+                        <span class="module-card__tag">#NPS调研</span>
+                        <span class="module-card__tag">#用户反馈</span>
+                      </div>
+                      <div class="module-card__meta">
+                        <span>业务评估</span>
+                        <span class="module-card__meta-sep">|</span>
+                        <span>数据中台</span>
+                      </div>
+                    </article>
+                    <div class="business-step__name"><span aria-hidden="true">02</span>摸底指标情况</div>
+                  </li>
+                  <li class="business-step">
+                    <article class="module-card" data-modal="modal-pcg-d8" data-open-tab="d8-p3" role="button" tabindex="0" aria-haspopup="dialog">
+                      <h3 class="module-card__title">复杂工具设计</h3>
+                      <div class="module-card__img">
+                        <picture class="pcg-card-banner">
+                          <source media="(prefers-reduced-motion: reduce)" srcset="assets/banner-pcg-tools-poster.webp" />
+                          <img src="assets/banner-pcg-tools-poster.webp" data-motion-src="assets/banner-pcg-tools.webp" alt="欧拉监控配置，从找到入口、设置规则到查看告警详情" loading="lazy" decoding="async" width="640" height="320" />
+                        </picture>
+                      </div>
+                      <p class="module-card__desc">以优化配置工作流为案例，沉淀调研与设计方法，用指标量化设计成果。</p>
+                      <div class="module-card__tags">
+                        <span class="module-card__tag">#复杂工具</span>
+                        <span class="module-card__tag">#流程设计</span>
+                      </div>
+                      <div class="module-card__meta">
+                        <span>工具交互</span>
+                        <span class="module-card__meta-sep">|</span>
+                        <span>数据中台</span>
+                      </div>
+                    </article>
+                    <div class="business-step__name"><span aria-hidden="true">03</span>设计落地 指标量化</div>
+                  </li>
+                </ol>
+              </section>
             </div>
           </div>
 
@@ -1430,31 +1495,15 @@
     </div>
   </div>
 
-  <!-- ===== Detail Modal: 腾讯PCG-D8 · 欧拉大数据平台 体验度量与调研 (id="modal-pcg-d8") 3 个页签 =====
-       结构对齐 AI陪伴(modal-ai)/ pc-ad:顶部固定页签栏 + 每页签独立 head + slides。
-       ★ 2026-12-04:三个页签已填入真实内容,依次为
-            ① 用户体验度量模型搭建项目(18 页) ② 2022Q1 欧拉 NPS 调研报告(14 页)
-            ③ 监控配置 · 用户调研及设计方法(9 页)
-         每页 slide 为 1920×1080 WebP(由 PDF 逐页渲染),右下角页码角标 + 右侧跳页索引由
-         main.js 的 data-pager 逻辑自动生成;head 右侧可下载压缩后的 PDF 原文件。 -->
-  <div id="modal-pcg-d8" class="detail-modal detail-modal--tabbed" role="dialog" aria-modal="true" aria-label="欧拉大数据平台 · 体验度量与调研">
+  <div id="modal-pcg-model" class="detail-modal" role="dialog" aria-modal="true" aria-label="体验度量模型搭建">
     <button class="detail-modal__close" aria-label="关闭详情">
       <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
     <div class="detail-modal__panel">
-      <!-- 顶部页签栏(固定,不随内容滚动) -->
-      <div class="detail-modal__tabs" role="tablist" aria-label="欧拉大数据平台 体验度量与调研">
-        <button class="detail-modal__tab is-active" role="tab" aria-selected="true" data-tab="d8-p1">体验度量模型</button>
-        <button class="detail-modal__tab" role="tab" aria-selected="false" data-tab="d8-p2">NPS 调研报告</button>
-        <button class="detail-modal__tab" role="tab" aria-selected="false" data-tab="d8-p3">监控配置调研</button>
-        <button class="detail-modal__tab" role="tab" aria-selected="false" data-tab="d8-p4">DE/DS 工具交互</button>
-      </div>
-
       <div class="detail-modal__body">
-        <!-- Tab 1:体验度量模型(18 页,源文件 euler-experience-model.pdf) -->
-        <div class="detail-modal__content detail-modal__tabpanel is-active" id="d8-p1" role="tabpanel">
+        <div class="detail-modal__content">
           <div class="detail-modal__head detail-modal__head--pdf">
             <div class="detail-modal__head-text">
               <h2 class="detail-modal__title" id="modal-pcg-d8-title">用户体验度量模型搭建项目</h2>
@@ -1483,9 +1532,19 @@
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-euler-model/slide-18.avif" alt="用户体验度量模型搭建项目 第18页" loading="lazy" width="1920" height="1080" decoding="async"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Tab 2:NPS 调研报告(14 页,源文件 euler-nps-2022q1.pdf) -->
-        <div class="detail-modal__content detail-modal__tabpanel" id="d8-p2" role="tabpanel" hidden>
+  <div id="modal-pcg-nps" class="detail-modal" role="dialog" aria-modal="true" aria-label="业务NPS评估">
+    <button class="detail-modal__close" aria-label="关闭详情">
+      <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="detail-modal__panel">
+      <div class="detail-modal__body">
+        <div class="detail-modal__content">
           <div class="detail-modal__head detail-modal__head--pdf">
             <div class="detail-modal__head-text">
               <h2 class="detail-modal__title">2022Q1 欧拉 NPS 调研报告</h2>
@@ -1510,9 +1569,23 @@
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-euler-nps/slide-14.avif" alt="2022Q1 欧拉 NPS 调研报告 第14页" loading="lazy" width="1920" height="1080" decoding="async"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- Tab 3:监控配置调研(9 页,源文件 euler-monitor-config.pdf) -->
-        <div class="detail-modal__content detail-modal__tabpanel" id="d8-p3" role="tabpanel" hidden>
+  <div id="modal-pcg-d8" class="detail-modal detail-modal--tabbed" role="dialog" aria-modal="true" aria-label="复杂工具设计">
+    <button class="detail-modal__close" aria-label="关闭详情">
+      <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="detail-modal__panel">
+      <div class="detail-modal__tabs" role="tablist" aria-label="复杂工具设计">
+        <button class="detail-modal__tab is-active" id="d8-monitor-tab" type="button" role="tab" aria-controls="d8-p3" aria-selected="true" data-tab="d8-p3">监控配置 · 用户调研及设计方法</button>
+        <button class="detail-modal__tab" id="d8-tools-tab" type="button" role="tab" aria-controls="d8-p4" aria-selected="false" data-tab="d8-p4">PCG 大数据中台 · DE/DS 工具交互设计</button>
+      </div>
+      <div class="detail-modal__body">
+        <div class="detail-modal__content detail-modal__tabpanel is-active" id="d8-p3" role="tabpanel" aria-labelledby="d8-monitor-tab">
           <div class="detail-modal__head detail-modal__head--pdf">
             <div class="detail-modal__head-text">
               <h2 class="detail-modal__title">监控配置 · 用户调研及设计方法</h2>
@@ -1533,8 +1606,7 @@
           </div>
         </div>
 
-        <!-- Tab 4:DE/DS 工具交互(19 页,源文件 pcg-d8-de-ds.pdf) -->
-        <div class="detail-modal__content detail-modal__tabpanel" id="d8-p4" role="tabpanel" hidden>
+        <div class="detail-modal__content detail-modal__tabpanel" id="d8-p4" role="tabpanel" aria-labelledby="d8-tools-tab" hidden>
           <div class="detail-modal__head detail-modal__head--pdf">
             <div class="detail-modal__head-text">
               <h2 class="detail-modal__title">PCG 大数据中台 · DE/DS 工具交互设计</h2>
@@ -1564,7 +1636,6 @@
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-pcg-d8/slide-19.avif" alt="PCG 大数据中台 DE/DS 工具交互设计 第19页" loading="lazy" width="1920" height="1080" decoding="async"></div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
@@ -1607,7 +1678,6 @@
          mount.jsx 里 tintColor 是 rgba(126,96,200,.5)、backdrop 已收窄到 .tabs__items)。
        · 叠回来后记得同步 .tab-drop__body 的底色,否则实色紫会盖住 shader。 -->
   <!-- <script src="js/liquid-glass.js"></script> -->
-  <script src="js/motion-extras.js"></script>
 
 <script>
 /* ============ 二级页面按需加载(2026-11-04 P0) ============
@@ -1626,35 +1696,49 @@
   var safePlay = function(v){ var p = v.play(); if (p && p.catch) p.catch(function(){}); };
   var safePause = function(v){ try { v.pause(); } catch(_){} };
 
-  /* --- 1) 主页面卡片视频：IO 照常观察，但首次 play 推迟到 load 之后 ---
-     卡片视频只是氛围动图，若与 CSS/首屏图抢带宽会把 FCP/LCP 一起拖慢。
-     做法：load 前只记录「是否在视口内」，load 后再统一按记录播放/暂停。 */
-  var cardVideos = document.querySelectorAll('.module-card__img video');
-  if ('IntersectionObserver' in window) {
-    var videosArmed = false;
-    var cardIO = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        var want = e.isIntersecting && e.intersectionRatio > 0.2;
-        if (!videosArmed) {
-          if (want) e.target.dataset.wantPlay = '1'; else delete e.target.dataset.wantPlay;
-          return;
-        }
-        if (want) safePlay(e.target);
-        else safePause(e.target);
-      });
-    }, { threshold: [0, 0.2, 0.5] });
-    forEach(cardVideos, function(v){ cardIO.observe(v); });
-    var armVideos = function(){
-      videosArmed = true;
-      forEach(cardVideos, function(v){
-        if (v.dataset.wantPlay === '1') safePlay(v);
-      });
-    };
-    if (document.readyState === 'complete') armVideos();
-    else window.addEventListener('load', function(){ setTimeout(armVideos, 120); });
-  } else {
-    forEach(cardVideos, safePlay);
+  /* 视频和动画 WebP 按视口播放，离屏及弹层打开时暂停。 */
+  var cardMedia = document.querySelectorAll('.module-card__img video, img[data-motion-src]');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var visibleMedia = new Set();
+  var armed = document.readyState === 'complete';
+  function syncCardMedia() {
+    var active = armed && !document.hidden &&
+      !document.querySelector('.detail-modal.is-open, .lightbox.is-open');
+    forEach(cardMedia, function(media) {
+      var play = active && visibleMedia.has(media);
+      if (media.tagName === 'VIDEO') {
+        if (play && media.paused) safePlay(media);
+        else if (!play && !media.paused) safePause(media);
+      } else {
+        var next = play && !reducedMotion.matches ? media.dataset.motionSrc :
+          media.dataset.motionSrc.replace('.webp', '-poster.webp');
+        if (media.getAttribute('src') !== next) media.src = next;
+      }
+    });
   }
+  if ('IntersectionObserver' in window) {
+    var cardIO = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) visibleMedia.add(entry.target);
+        else visibleMedia.delete(entry.target);
+      });
+      syncCardMedia();
+    }, { threshold: [0, 0.2] });
+    forEach(cardMedia, function(media) { cardIO.observe(media); });
+  } else {
+    forEach(cardMedia, function(media) { visibleMedia.add(media); });
+  }
+  if (!armed) window.addEventListener('load', function() {
+    armed = true;
+    syncCardMedia();
+  }, { once: true });
+  else syncCardMedia();
+  document.addEventListener('visibilitychange', syncCardMedia);
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncCardMedia);
+  var dialogPlayback = new MutationObserver(syncCardMedia);
+  forEach(document.querySelectorAll('.detail-modal, .lightbox'), function(dialog) {
+    dialogPlayback.observe(dialog, { attributes: true, attributeFilter: ['class'] });
+  });
 
   function setSrc(img){
     if (img.getAttribute('src')) return;
@@ -1743,5 +1827,6 @@
 })();
 </script>
 
+  <script src="js/cursor-trail.js"></script>
 </body>
 </html>

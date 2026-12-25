@@ -216,16 +216,20 @@
       // 锁定 observer,防止 smooth scroll 过程中覆盖高亮
       scrollLock = true;
       setTimeout(() => { scrollLock = false; }, 800);
+      // 允许单个 tab 用 data-scroll-target 指定更精确的落点
+      // (如「0-1复杂系统」直接落到该行内的「B端体系化设计」,高亮仍按 tl-revenue 联动)
+      const scrollTarget =
+        (tab.dataset.scrollTarget && document.getElementById(tab.dataset.scrollTarget)) || target;
       // 找到滚动容器(tabs 在 scroll 容器外,是常驻导航)
       const sc = document.querySelector(".content__scroll");
-      if (sc) {
+      if (sc && sc.scrollHeight > sc.clientHeight + 1) {
         // 精确计算:目标顶部在滚动容器内的绝对位置
         const containerRect = sc.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
+        const targetRect = scrollTarget.getBoundingClientRect();
         const offset = sc.scrollTop + (targetRect.top - containerRect.top);
         sc.scrollTo({ top: offset, behavior: "smooth" });
       } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
@@ -372,97 +376,57 @@
     });
   });
 
-  /* ============ 左侧栏首屏自适应 ============
-   * 策略:高度锁定为一屏,保证头像完整 + 所有信息完全展示(不滚动);
-   *      宽度反向自适应——内容随侧栏宽度等比缩放,故按视口高度反推出合适宽度。
-   * 做法:侧栏内容总高 H 与宽度 W 近似线性(H≈k·W+b),用 min/max 两个探针
-   *      估出斜率,解出使 H=视口高 的 W,再夹在可读区间 [MIN,MAX]。 */
+  /* ============ 左侧栏首屏自适应(2026-12-24:限高不限宽 + 按高度等比缩放) ============
+   * 策略:高度锁定为一屏(100vh),宽度不设上下限,整栏内容按视口高度等比缩放。
+   * 做法:.sidebar__canvas 以固定基准宽 BASE_W 排版,量出自然内容高 H0,
+   *      scale = 视口高 / H0,把 --side-scale 写回画布,外框宽度 = BASE_W × scale。
+   *      宽高同系数 → 严格等比,不裁切头像、不改间距、不出现滚动条。 */
   (function initSidebarFit() {
     const sb = document.getElementById("sidebar");
-    if (!sb) return;
-    // ★ 2026-10-10 用户明确回退:恢复「限高一屏 + 宽度自适应」,撤掉加宽。
-    //   第 30 项曾把 MIN 240→300 / MAX 460→480(为了可读性给足宽度、下方允许滚动),
-    //   实测观感是左侧信息区变胖、右侧被挤,用户判定效果不好 → 撤回。
-    //   当前策略(即原始效果):宽度不是写死的,而是由「内容高度 = 视口高」反推出来的
-    //   自适应值 —— 屏越高侧栏越宽,屏越矮侧栏自动收窄以塞进一屏(不出现滚动)。
-    //   想重新加宽:把下面 MIN 提到 300、MAX 提到 480 即可(代价是内容会超出一屏)。
-    // ★ 2026-10-12 第 51 项:240 → 232。
-    //   背景:用户要求「左侧区域定高,尽量在极限情况下也不出现上下滑动」。
-    //   MIN 是这个函数的"地板"—— 矮屏时装不下,fit() 会一路收窄直到撞到 MIN 为止;
-    //   撞到 MIN 还装不下就必然溢出(可滚动)。原来 MIN=240 时,1440×900(可视 816px)
-    //   的内容高正好 816px —— 卡在临界,没有 SAFE 余量,换个字体/缩放就会滑。
-    //   降到 232 后 fit() 能再收 8px 左右,内容高落到 808 = 视口 - SAFE,留足安全余量;
-    //   代价是正文字号 10.5 → 10.35px(-1.4%),仍明显大于加大之前的 9.46px。
-    const MIN = 214; // 矮屏兜底的最小宽度(此时内容会略超一屏,允许滚动)
-    // ★ 2026-12-08:232 → 214。简介文案变长(4 行 → 8 行,约 +65px),
-    //   1440×780 / 1280×800 这类矮屏在 MIN=232 时会溢出 37~57px。
-    //   由于 --side-fs 走 cqw,栏宽与字号同比缩放、每行字数不变,所以内容高几乎随
-    //   栏宽线性变化(实测 ≈4.8px 高 / 1px 宽),收窄 18px 正好补上这段增量。
-    //   ⚠ 只在「连 MIN 都装不下」时才生效,900px 以上高屏完全不受影响。
-    const MAX = 460; // 大屏上限,避免侧栏过宽挤压右侧
-    const SCALE = 1; // 严格一屏:目标高度=1屏,内容正好占满视口不滚动
-    const CONTENT_MIN = 300; // 右侧内容区的最小可用宽度:窄屏时优先保证右侧不被挤没
-    const SAFE = 8; // 安全余量:目标内容高度略小于视口,吸收亚像素/文字换行误差,防止出现滚动条
+    const canvas = sb && sb.querySelector(".sidebar__canvas");
+    if (!sb || !canvas) return;
 
-    // ≤560px(真手机竖屏)才切换为上下堆叠;560~900 及以上保持左固定+右自适应两栏
+    const BASE_W = 260; // 与 CSS --side-base-w 一致
+    // ≤560px(真手机竖屏)才切换为紧凑顶栏;以上保持左固定 + 右自适应两栏
     const isMobile = () => window.matchMedia("(max-width: 560px)").matches;
+    let baseH = 0;
 
-    function measure(w) {
-      sb.style.width = w + "px";
-      sb.style.flexBasis = w + "px";
-      // 关键:侧栏 height:100vh 会让 scrollHeight 被钳制成不小于视口高,
-      // 必须临时改为 height:auto + 不拉伸,才能量到真实内容高。
-      sb.style.height = "auto";
-      sb.style.alignSelf = "flex-start";
-      const h = sb.scrollHeight;
-      sb.style.height = "";
-      sb.style.alignSelf = "";
-      return h;
+    function measureBaseHeight() {
+      // 临时恢复基准宽与无缩放,量出内容的自然高度(transform 不影响 scrollHeight)
+      const prevScale = canvas.style.getPropertyValue("--side-scale");
+      const prevW = sb.style.width;
+      const prevB = sb.style.flexBasis;
+      canvas.style.setProperty("--side-scale", "1");
+      sb.style.width = BASE_W + "px";
+      sb.style.flexBasis = BASE_W + "px";
+      baseH = canvas.scrollHeight;
+      canvas.style.setProperty("--side-scale", prevScale);
+      sb.style.width = prevW;
+      sb.style.flexBasis = prevB;
     }
 
     function fit() {
       if (isMobile()) {
-        // 移动端:恢复默认(全宽堆叠),不做首屏压缩
         sb.style.width = "";
         sb.style.flexBasis = "";
+        sb.style.removeProperty("--side-scale");
         return;
       }
-      const vh = window.innerHeight * SCALE - SAFE;
-      const hMax = measure(MAX);
-      const hMin = measure(MIN);
-      let w;
-      if (hMax <= vh) {
-        w = MAX; // 最大宽度都能装下 → 直接用最大,信息可读性最好
-      } else if (hMin >= vh) {
-        w = MIN; // 最小宽度仍装不下 → 用最小(极矮屏兜底,允许滚动)
-      } else {
-        const k = (hMax - hMin) / (MAX - MIN); // 每 1px 宽度对应的高度增量
-        w = MIN + (vh - hMin) / k;
-        // 迭代一次修正(切图比例与固定间距带来的非线性)
-        const hh = measure(w);
-        if (Math.abs(hh - vh) > 3) w = w - (hh - vh) / (k || 3);
-        w = Math.max(MIN, Math.min(MAX, w));
-      }
-      // 窄屏软保护:侧栏按视口高度算出的宽度若会把右侧挤到 <CONTENT_MIN,
-      // 则让侧栏适度收窄,始终给右侧自适应区留出可用空间(正常宽度下不触发,左侧保持固定)。
-      const wCap = window.innerWidth - CONTENT_MIN;
-      if (wCap >= MIN && w > wCap) w = wCap;
-      // 防溢出收敛:拟合是近似(切图比例线性 + 联系方式卡文字换行/亚像素舍入会带来
-      // 数像素误差),这里逐步收窄宽度,强制最终内容高度严格 ≤ 视口高(留 SAFE 余量),
-      // 彻底消除侧栏 overflow-y:auto 因内容超出 1~3px 而产生的可上下滑动。
-      const limit = window.innerHeight - SAFE;
-      let guard = 0;
-      while (w > MIN && measure(w) > limit && guard < 80) {
-        w -= 1;
-        guard++;
-      }
-      measure(Math.max(MIN, w));
+      if (!baseH) measureBaseHeight();
+      const scale = window.innerHeight / baseH;
+      sb.style.setProperty("--side-scale", String(scale));
+      const w = BASE_W * scale;
+      sb.style.width = w + "px";
+      sb.style.flexBasis = w + "px";
     }
 
-    // 图片/视频尺寸就绪后再测,resize 时重算
     fit();
-    window.addEventListener("load", fit);
+    // 图片/视频与字体就绪后重测基准高,resize 时只重算缩放系数
+    window.addEventListener("load", () => { measureBaseHeight(); fit(); });
     window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { measureBaseHeight(); fit(); });
+    }
   })();
 
   /* ============ 卡片文字溢出检测:自动为超出的元素补 title 属性 ============
@@ -542,6 +506,12 @@
 
       modal.classList.add("is-open");
       modal.setAttribute("aria-hidden", "false");
+
+      var initialTab = from && from.dataset.openTab;
+      if (initialTab) {
+        var tab = modal.querySelector('.detail-modal__tab[data-tab="' + initialTab + '"]');
+        if (tab) tab.click();
+      }
 
       // 内嵌 Demo:首次打开时才写入 src
       // (避免 iframe 处于 display:none 的弹层内时被浏览器跳过加载而白屏)
@@ -722,6 +692,41 @@
       tabs.forEach(function (t) {
         t.addEventListener("click", function () { activate(t.dataset.tab); });
       });
+    });
+  })();
+
+  (function initCompanyProjectScroll() {
+    var strip = document.getElementById("company-ai-cards");
+    if (!strip) return;
+
+    var nav = document.querySelector(".company-projects__nav");
+    const cards = Array.from(strip.querySelectorAll(".module-card"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    cards.forEach(card => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "project-thumb";
+      button.title = card.querySelector("h3").textContent;
+      button.setAttribute("aria-label", "定位到" + button.title);
+      button.setAttribute("aria-controls", strip.id);
+      const video = card.querySelector("video");
+      const sources = video ? [video.poster] :
+        Array.from(card.querySelectorAll(".card-item")).slice(0, 3).map(item => item.src);
+      sources.forEach(src => {
+        const image = new Image();
+        image.alt = "";
+        image.src = src;
+        image.draggable = false;
+        button.appendChild(image);
+      });
+      button.addEventListener("click", () => {
+        strip.scrollTo({
+          left: card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2,
+          behavior: reducedMotion.matches ? "instant" : "smooth"
+        });
+      });
+      nav.appendChild(button);
     });
   })();
 
@@ -908,19 +913,37 @@
     function posMod(x, m) { return ((x % m) + m) % m; }
     function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-    // hover 暂停
-    spiral.addEventListener("mouseenter", () => { paused = true; });
-    spiral.addEventListener("mouseleave", () => { paused = false; });
+    let visible = !("IntersectionObserver" in window);
+    let frame = 0;
+    let width = 0, height = 0;
+    const sourceCard = spiral.closest(".module-card");
+
+    function schedule() {
+      if (!frame && visible && !paused) frame = requestAnimationFrame(tick);
+    }
+
+    sourceCard.addEventListener("mouseenter", () => {
+      paused = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    });
+    sourceCard.addEventListener("mouseleave", () => {
+      paused = false;
+      lastTs = null;
+      schedule();
+    });
 
     function tick(now) {
-      requestAnimationFrame(tick);
-      if (!lastTs) lastTs = now;
-      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      frame = 0;
+      if (lastTs !== null) progress += Math.min((now - lastTs) / 1000, 0.05) * SPEED;
       lastTs = now;
-      if (!paused) progress += dt * SPEED;
+      render();
+      schedule();
+    }
 
-      const W = spiral.offsetWidth;
-      const H = spiral.offsetHeight;
+    function render() {
+      const W = width;
+      const H = height;
       if (W < 10 || H < 10) return;
 
       // 焦点卡:高度 58% 容器高(缩小 → 给螺旋上其他卡片留出空间);宽按原图 480:300
@@ -962,28 +985,53 @@
         const rotY = -sinT * 32;
         const rotZ = sinT * 4;   // 轻微侧倾
 
-        const left = cx - focusW / 2;
-        const top  = cy - focusH / 2;
+        if (opacity <= 0) {
+          if (img.style.visibility !== "hidden") img.style.visibility = "hidden";
+          return;
+        }
 
-        img.style.width         = focusW.toFixed(1) + "px";
-        img.style.height        = focusH.toFixed(1) + "px";
-        img.style.left          = left.toFixed(1) + "px";
-        img.style.top           = top.toFixed(1) + "px";
-        img.style.transformOrigin = "center center";
-        img.style.transform     =
-          "scale(" + scale.toFixed(3) + ")" +
+        img.style.visibility = "visible";
+        img.style.transform =
+          "translate3d(" + (cx - focusW / 2).toFixed(1) + "px," +
+          (cy - focusH / 2).toFixed(1) + "px,0)" +
+          " scale(" + scale.toFixed(3) + ")" +
           " rotateY(" + rotY.toFixed(1) + "deg)" +
           " rotateZ(" + rotZ.toFixed(1) + "deg)";
-        img.style.opacity       = opacity.toFixed(3);
-        img.style.zIndex        = zIndex;
+        img.style.opacity = opacity.toFixed(3);
+        img.style.zIndex = zIndex;
       });
     }
 
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        requestAnimationFrame(tick);
+    function resize(w, h) {
+      width = w;
+      height = h;
+      cards.forEach(img => {
+        img.style.width = h * 0.58 * (480 / 300) + "px";
+        img.style.height = h * 0.58 + "px";
+        img.style.left = img.style.top = "0";
       });
-    });
+      if (visible) render();
+    }
+    resize(spiral.clientWidth, spiral.clientHeight);
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(([entry]) => resize(entry.contentRect.width, entry.contentRect.height)).observe(spiral);
+    } else {
+      window.addEventListener("resize", () => resize(spiral.clientWidth, spiral.clientHeight));
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        lastTs = null;
+        if (visible) {
+          render();
+          schedule();
+        } else {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      }).observe(spiral);
+    }
+    schedule();
   })();
 
   /* ============ 时间轴像素小人:沿轨道左右走 + 到节点跳起顶卡片 ============
@@ -1679,15 +1727,18 @@
     });
     if (!items.length) return;
 
-    // ② 量"完整文案"的高度 → 写进 --desc-h(CSS 用 min-height 吃掉它)
+    // 批量写入、读取和还原，避免逐张卡片触发同步布局。
     function measure() {
-      items.forEach(function (it) {
-        var keep = it.span.textContent;
-        it.p.style.removeProperty("--desc-h");   // 必须先清,否则会被上一次的值撑大
+      const previous = items.map(it => {
+        const text = it.span.textContent;
+        it.p.style.removeProperty("--desc-h");
         it.span.textContent = it.full;
-        var h = it.p.offsetHeight;               // border-box 高度(不受 transform 影响)
-        it.span.textContent = keep;
-        if (h > 0) it.p.style.setProperty("--desc-h", h + "px");
+        return text;
+      });
+      const heights = items.map(it => it.p.offsetHeight);
+      items.forEach((it, i) => {
+        it.span.textContent = previous[i];
+        if (heights[i]) it.p.style.setProperty("--desc-h", heights[i] + "px");
       });
     }
 
@@ -1736,11 +1787,15 @@
       it.wd = setTimeout(function () { it.wd = 0; finish(it); }, dur + 240);
 
       var t0 = 0;
+      var previousIndex = 0;
       function step(ts) {
         if (!t0) t0 = ts;
         var idx = Math.floor((ts - t0) / per);
         if (idx >= ticks.length) { finish(it); return; }
-        it.span.textContent = it.full.slice(0, idx > 0 ? ticks[idx - 1] : 0);
+        if (idx !== previousIndex) {
+          it.span.textContent = it.full.slice(0, ticks[idx - 1]);
+          previousIndex = idx;
+        }
         it.raf = requestAnimationFrame(step);
       }
       it.raf = requestAnimationFrame(step);
@@ -1968,25 +2023,7 @@
     });
   })();
 
-  /* ===== 第 75 项:同排卡片的「整排呼应」(2026-10-20 · 第三版「行框」) =====
-     用户(第一版):「hover 三张中的一张时,整个一排要基于时间轴背景有响应 —— 微微紫色,
-                    弱到不抢前景卡片的 hover;目的是提醒这三张是有关联的,点击仍只作用于当前卡。」
-     用户(第三版):「一排的整体感不够明显,换个响应效果,要有一排的感觉,同时符合整体设计。」
-     ── 为什么改结构 ──
-     前两版是两团"紫雾"(卡片排一层 + 轴线一层),再怎么加浓也只是背景晕染、没有边界,
-     读不出"这是一整排"。所以这一版把「组标��� + 卡片组 + 时间轴」包进 .row-unit,
-     由 CSS 画一条真正的**行框**(圆角 + 1px 紫描边 + 极淡紫底),整体感靠边界建立。
-     ── 这里做什么 ──
-     只负责给 .row-unit 挂 / 摘 .is-linked 这一个 class,视觉全在 css/style.css
-     的同名注释块里(.row-unit::before / .group-caption 染紫 / 轴线提亮)。
-     ── 适用范围 ──
-     只有被 .row-unit 包起来的排参与(全站仅「装扮生态建设」这一排),其它排不受影响。
-     ── 为什么用 JS 而不是 :has() ──
-     必须"父级感知子卡片 hover",:has() 在旧内核 / 部分内嵌 webview 不生效;
-     一个 class 切换成本几乎为零,兼容性更稳。
-     ── 为什么离场要延迟 70ms ──
-     卡片之间隔着 22px 间隙:从 A 划到 B 会先 leave 再 enter,
-     不合并就会让行框在缝隙里闪一下。 */
+  /* 悬停或聚焦时同步突出对应阶段的圆点和文字。 */
   (function initRowLink() {
     var rows = document.querySelectorAll(".row-unit");
     Array.prototype.forEach.call(rows, function (row) {
@@ -1995,6 +2032,7 @@
       /* 卡片列 ↔ 时间轴列一一对应(同为 3 列、同一套 column-gap),
          所以第 n 张卡 ↔ 第 n 个 .mt-node;hover 时只把对应的那一个圆点放大。 */
       var nodes = row.querySelectorAll(".mt-node");
+      var markers = row.querySelectorAll(".mt-marker");
 
       var offTimer = 0;
       function link(idx) {
@@ -2002,6 +2040,7 @@
         row.classList.add("is-linked");
         Array.prototype.forEach.call(nodes, function (node, i) {
           node.classList.toggle("is-hot", i === idx);
+          markers[i].classList.toggle("is-hot", i === idx);
         });
       }
       function unlink() {
@@ -2009,8 +2048,9 @@
         offTimer = setTimeout(function () {
           offTimer = 0;
           row.classList.remove("is-linked");
-          Array.prototype.forEach.call(nodes, function (node) {
+          Array.prototype.forEach.call(nodes, function (node, i) {
             node.classList.remove("is-hot");
+            markers[i].classList.remove("is-hot");
           });
         }, 70);
       }
@@ -2116,6 +2156,7 @@
     var cards = Array.prototype.slice.call(document.querySelectorAll(".module-card"));
     if (!cards.length) return;
     var current = null, ticking = false;
+    var strip = document.getElementById("company-ai-cards");
 
     function pick() {
       ticking = false;
@@ -2125,10 +2166,15 @@
       }
       var box = sc.getBoundingClientRect();
       var anchor = box.top + 16;
+      var stripBox = strip && strip.getBoundingClientRect();
       var best = null, bestScore = Infinity;
       for (var i = 0; i < cards.length; i++) {
         var r = cards[i].getBoundingClientRect();
         if (r.height < 10) continue;
+        if (stripBox && cards[i].parentElement === strip) {
+          var visibleWidth = Math.min(r.right, stripBox.right) - Math.max(r.left, stripBox.left);
+          if (visibleWidth <= r.width / 2) continue;
+        }
         if (r.bottom <= anchor || r.top >= box.bottom - 24) continue;
         /* 优先取顶部已越过视口上沿的卡片中最靠上的一张;
            若都还没到(刚进页面),退而取最靠近上沿的那张 */
@@ -2143,11 +2189,12 @@
       if (current) current.classList.add("is-mobile-active");
     }
     function schedule() {
-      if (ticking) return;
+      if (ticking || (!mq.matches && !current)) return;
       ticking = true;
       requestAnimationFrame(pick);
     }
     sc.addEventListener("scroll", schedule, { passive: true });
+    if (strip) strip.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("load", schedule);
     if (mq.addEventListener) mq.addEventListener("change", schedule);
