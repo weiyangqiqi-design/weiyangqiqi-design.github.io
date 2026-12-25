@@ -33,33 +33,37 @@
     width: ${RADIUS * 2}px; height: ${RADIUS * 2}px;
     pointer-events: none; user-select: none;
   `;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  let ctx, core, spark;
 
-  /* ---- 预渲染「头部光核」笔刷:近白核心 + 逐级柔化的品牌紫晕 ---- */
-  const core = document.createElement('canvas');
-  core.width = core.height = 64;
-  const cp = core.getContext('2d');
-  const coreGrad = cp.createRadialGradient(32, 32, 0, 32, 32, 32);
-  coreGrad.addColorStop(0,    'rgba(255, 252, 255, 1)');
-  coreGrad.addColorStop(.075, 'rgba(244, 226, 255, .94)');
-  coreGrad.addColorStop(.18,  'rgba(202, 144, 255, .62)');
-  coreGrad.addColorStop(.40,  'rgba(160, 76, 255, .24)');
-  coreGrad.addColorStop(.72,  'rgba(136, 52, 255, .06)');
-  coreGrad.addColorStop(1,    'rgba(120, 40, 255, 0)');
-  cp.fillStyle = coreGrad;
-  cp.fillRect(0, 0, 64, 64);
+  function prepareBrushes() {
+    ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-  /* ---- 星火粒子的柔点笔刷 ---- */
-  const spark = document.createElement('canvas');
-  spark.width = spark.height = 16;
-  const sp = spark.getContext('2d');
-  const sparkGrad = sp.createRadialGradient(8, 8, 0, 8, 8, 8);
-  sparkGrad.addColorStop(0,   'rgba(255, 246, 255, .95)');
-  sparkGrad.addColorStop(.28, 'rgba(214, 168, 255, .48)');
-  sparkGrad.addColorStop(1,   'rgba(165, 87, 255, 0)');
-  sp.fillStyle = sparkGrad;
-  sp.fillRect(0, 0, 16, 16);
+    /* ---- 预渲染「头部光核」笔刷:近白核心 + 逐级柔化的品牌紫晕 ---- */
+    core = document.createElement('canvas');
+    core.width = core.height = 64;
+    const cp = core.getContext('2d');
+    const coreGrad = cp.createRadialGradient(32, 32, 0, 32, 32, 32);
+    coreGrad.addColorStop(0,    'rgba(255, 252, 255, 1)');
+    coreGrad.addColorStop(.075, 'rgba(244, 226, 255, .94)');
+    coreGrad.addColorStop(.18,  'rgba(202, 144, 255, .62)');
+    coreGrad.addColorStop(.40,  'rgba(160, 76, 255, .24)');
+    coreGrad.addColorStop(.72,  'rgba(136, 52, 255, .06)');
+    coreGrad.addColorStop(1,    'rgba(120, 40, 255, 0)');
+    cp.fillStyle = coreGrad;
+    cp.fillRect(0, 0, 64, 64);
+
+    /* ---- 星火粒子的柔点笔刷 ---- */
+    spark = document.createElement('canvas');
+    spark.width = spark.height = 16;
+    const sp = spark.getContext('2d');
+    const sparkGrad = sp.createRadialGradient(8, 8, 0, 8, 8, 8);
+    sparkGrad.addColorStop(0,   'rgba(255, 246, 255, .95)');
+    sparkGrad.addColorStop(.28, 'rgba(214, 168, 255, .48)');
+    sparkGrad.addColorStop(1,   'rgba(165, 87, 255, 0)');
+    sp.fillStyle = sparkGrad;
+    sp.fillRect(0, 0, 16, 16);
+  }
 
   // 并行细丝的固定色阶:亮紫 / 主紫 / 淡紫交替,避免单色发闷
   const strandColors = [
@@ -74,7 +78,7 @@
   // 每条细丝的横向偏移与相位(固定 seed,保证相邻帧不抖动)
   const strandSpec = Array.from({ length: STRANDS }, (_, k) => {
     const t = (k - (STRANDS - 1) / 2) / Math.max(1, (STRANDS - 1) / 2); // -1 ~ 1
-    return { offset: t * 2.2, phase: k * 1.9, color: strandColors[k % strandColors.length] };
+    return { offset: t * 2.2, phase: k * 1.9, color: 'rgb(' + strandColors[k].join(',') + ')' };
   });
 
   const points = [];   // 鼠标轨迹 { x, y, t }
@@ -181,7 +185,7 @@
       // 柔光带、六条并行细丝和主亮芯使用同一组路径采样点。
       drawStrand('rgb(148,66,255)', .27, .9, 3, 13);
       strandSpec.forEach((spec, i) => {
-        drawStrand('rgb(' + spec.color.join(',') + ')', .49, 1.05 + i * .09, .52, .68, spec);
+        drawStrand(spec.color, .49, 1.05 + i * .09, .52, .68, spec);
       });
       ctx.globalCompositeOperation = 'lighter';
       drawStrand('rgb(248,238,255)', .75, 1.5, .52, 1.15);
@@ -217,6 +221,8 @@
 
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    if (!ctx) prepareBrushes();
+    if (!ctx) return;
     const now = performance.now();
     const last = points[points.length - 1];
     if (last && now - last.t >= LIFE) reset();

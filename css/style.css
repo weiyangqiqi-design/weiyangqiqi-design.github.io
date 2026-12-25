@@ -33,6 +33,8 @@
      现在统一成一个变量:改一处,顶部 tab 与信息流永远左对齐。
      移动端(≤900px 媒体查询)覆盖为 16px,两边同样同步。 */
   --gutter-x: 40px;
+  /* 侧栏 → tab / 信息流左缘的留白,与卡片间距统一(第 4 处红框为基准) */
+  --gutter-left: 22px;
 
   /* ========== 信息流「大卡片」(.module-card)统一圆角 + 间距 ==========
      规则:卡片统一圆角 = 22px;卡片之间的横向间距、换行后的行间距、
@@ -263,11 +265,14 @@ button {
 /* ========== Sidebar (左侧固定) ==========
    ★ 2026-12-24:限高不限宽,整栏按视口高度等比缩放。
      .sidebar 是定高 100vh 的外框(宽度由 JS 按 --side-scale 写成内联值,不设上下限);
-     .sidebar__canvas 承载原全部内容,以固定基准宽 260px 排版后整体 transform:scale(),
+     .sidebar__canvas 承载原全部内容,以固定基准宽 326px 排版后整体 transform:scale(),
      因此字号、头像、切图、间距、纹理全部按同一系数等比缩放,绝不裁切、绝不滚动。
      ≤560px 手机端 .sidebar__canvas 用 display:contents 让位,不参与缩放。 */
 .sidebar {
-  --side-base-w: 260px;
+  --side-base-w: 326px; /* 260px 视频宽 + 左右各 33px(侧栏内边距 22px × 1.5) */
+  --side-avatar-w: 260px;
+  --side-avatar-h: 346.9px; /* 260 × 1110 / 832,视频原生零裁切高度 */
+  --side-gap-x: 33px;
   --side-scale: 1;
   width: calc(var(--side-base-w) * var(--side-scale));
   flex: 0 0 calc(var(--side-base-w) * var(--side-scale));
@@ -301,6 +306,33 @@ button {
   background-repeat: repeat-x;
   transform: scale(var(--side-scale));
   transform-origin: top left;
+  position: relative;
+}
+
+/* ★ 2026-12-25:视频背面色调与视频画面自身的深蓝→深蓝黑渐变对齐。
+   实测视频左右内边缘(截图/@dpr1):上部 ≈ rgb(8,24,40)、中部 ≈ rgb(8,22,37)、
+   下部 ≈ rgb(3,10,20);而画布原底色是中性纯黑,视频边界因此出现一道冷蓝色阶。
+   这层只铺在视频高度内,横向不再做任何淡出(整栏满幅铺满 326px):
+   之前两端各留 0.5 透明度,留白区比视频边缘暗一截,左右两侧仍能看出一条矩形边界;
+   现在留白区与视频边缘完全同色同亮,视频像是直接长在这块深蓝背景里,边界消失。
+   纵向底端淡出到黑 —— 下方 ABOUT ME 仍压纯黑。
+   纯色渐变叠在细砂纹理之上,视频边界处不再有亮度/色温台阶。 */
+.sidebar__canvas::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--side-avatar-h);
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(7, 16, 32, 0.96) 0%,
+    rgba(8, 24, 40, 0.95) 12%,
+    rgba(8, 22, 37, 0.93) 36%,
+    rgba(4, 12, 23, 0.91) 72%,
+    rgba(3, 10, 20, 0.84) 90%,
+    rgba(0, 0, 0, 0) 100%);
 }
 
 .sidebar__logo {
@@ -317,14 +349,15 @@ button {
 }
 
 .sidebar__avatar {
-  /* ★ 2026-10-21(回退):恢复到「整块贴边铺满侧栏全宽」的原始展示规则
-     (用户:视频宽度恢复之前的规则,不需要和文字宽度一致)。
-     · width:100%+44px + 左右 -22px 负 margin:吃掉 .sidebar 的 22px 内边距,视频左右直抵栏边。
-     · 之前那版「与正文同宽」(`calc(100% - 4px)` + `margin-left:4px`)已废弃。
+  /* ★ 2026-12-25:视频左右各留 33px(侧栏内边距 22px × 1.5),视频自身宽度保持 260px 不变;
+     侧栏基准宽同步扩为 326px,下方文案内容区由 216px 变宽至 282px。
+     · 顶部仍用 -22px 抵消历史贴顶偏移,纵向节奏不变。
      · 裁切逻辑不动:仍是源帧零裁切(832/1110)+ object-position:center top。 */
-  width: calc(100% + 44px);
-  margin: -22px -22px 0;
+  width: var(--side-avatar-w);
+  margin: -22px 0 0;
   display: block;
+  position: relative;
+  z-index: 1; /* 压在 ::before 视频背面渐变之上 */
 }
 .sidebar__avatar img,
 .sidebar__avatar video {
@@ -346,6 +379,38 @@ button {
   object-fit: cover;
   object-position: center top; /* 锚定顶部:头部永不被切,只裁画面最下方 */
   display: block;
+  /* ★ 2026-12-25:素材源帧四周各带约 21px 纯黑边(= 宽 2.5% / 高 2.5%,屏上约 5px),在零裁切规则下
+     会露黑线,把视频与背面蓝渐变割开。这里用按百分比的两层软蒙版把黑边抠成透明,
+     由 .sidebar__canvas::before 的同色蓝渐变补上:
+     · 横向:2.55% 之前全透明(完整盖住左右黑边),之后羽毛化到 15% 才完全不透明
+       —— 视频画面里人物两侧的光晕/发丝比留白背景亮,只抠黑边会留下一条竖直的亮边;
+       约 12.5% 宽(≈25px)的柔和羽化让画面左右像柔光一样自然融进深蓝背景,不再有矩形边界;
+     · 纵向:顶部同样 2.55% 之前全透明、2.55%~3.05% 过渡,去掉顶缘那道黑色横条
+       (底部与黑色毛衣/页面底融合,无需处理);
+     · 两层蒙版取交集(mask-composite: intersect),不支持交集的旧浏览器自动退回只做横向;
+     · 不改 aspect-ratio、不缩放画面、人物构图与源片仍逐像素一致(零裁切保持不变)。 */
+  -webkit-mask-image: linear-gradient(to right,
+    transparent 0%, transparent 2.55%, #000 15%, #000 85%, transparent 97.45%, transparent 100%);
+  mask-image: linear-gradient(to right,
+    transparent 0%, transparent 2.55%, #000 15%, #000 85%, transparent 97.45%, transparent 100%);
+}
+
+@supports (mask-composite: intersect) or (-webkit-mask-composite: source-in) {
+  .sidebar__avatar img,
+  .sidebar__avatar video {
+    -webkit-mask-image:
+      linear-gradient(to right,
+        transparent 0%, transparent 2.55%, #000 15%, #000 85%, transparent 97.45%, transparent 100%),
+      linear-gradient(to bottom,
+        transparent 0%, transparent 2.55%, #000 3.05%, #000 100%);
+    mask-image:
+      linear-gradient(to right,
+        transparent 0%, transparent 2.55%, #000 15%, #000 85%, transparent 97.45%, transparent 100%),
+      linear-gradient(to bottom,
+        transparent 0%, transparent 2.55%, #000 3.05%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
 }
 
 .sidebar__name {
@@ -415,7 +480,10 @@ button {
    ⚠️ 不能把 --side-fs 写在 .side-blocks 自己身上:cqw 只对**容器的后代**生效,
       元素查不到自己当容器,写在自己身上会掉到「小视口宽度」那个兜底值。 */
 .side-blocks > * {
-  --side-fs: 5.4974cqw;
+  /* ★ 2026-12-25:侧栏加宽给视频留 3×22px 左右间距后,文案字号/切图/间距仍锁在原
+     「212px 内容宽」基准(5.4974% × 212 = 11.6545px),不随新栏宽 348px 一起放大 ——
+     否则整块文案等比变高、scale 反被压小,视频会缩水。现在视频大小不变、文案行更宽。 */
+  --side-fs: 11.6545px;
   font-size: var(--side-fs);
 }
 /* ★ 第 53 项:原来的 --side-fs-tag(正文 × 0.81,只给标签胶囊用)已取消 ——
@@ -450,7 +518,7 @@ button {
      三个紫色小标题原来只有正文的 ≈1.21 倍(14.1px vs 11.6px),层级"密"——跳一档看不出来。
      放宽到 24.5% 后 ≈1.40 倍,和正文的层级差才够"一眼分级"。
      标题是 trim 过 ink 的等比切图(948×294 / 3.224),放大只是重新缩放,不会糊。 */
-.side-about-title { width: 60.3%; margin-top: 0.70em; aspect-ratio: 2413 / 370; }   /* ABOUT ME(未换,保留) */
+.side-about-title { width: 127.84px; margin-top: 0.70em; aspect-ratio: 2413 / 370; }   /* ABOUT ME(60.3% × 212px 基准) */
 /* 名字块:从 side-about-text-v2.webp 裁出的上半段(刘佶松 + 职位行),下半段简介已改实时文本。
    裁切 y=0..407(名字块 ink 在 1..406),所以宽高比由 3794/1831 变成 3794/407,
    渲染高度不变(原来 406/1831 份,现在整张就是 406)。
@@ -460,12 +528,12 @@ button {
       而简介的**行距 ink 间隙是 9.5px** —— 两者接近到几乎分不出层级;再叠上
       .side-about-title / .side-name / .side-bio 三处都是小间距(0.70 / 1.00 / 0.60em),
       整块看起来就是被"均匀压紧"的一条。现在拉到 14.0 → **21.4px**(≈2.2 倍行距间隙)。 */
-.side-name        { width: 94.0%; margin-top: 1.60em; aspect-ratio: 3794 / 407; }
+.side-name        { width: 199.28px; margin-top: 1.60em; aspect-ratio: 3794 / 407; }
 /* 紫色渐变标题(独立切图,替代旧图片内部暗色标题) - 948x294 (ratio 3.22:1)
    ★ 第 68 项:宽度 21% → 24.5%(见上面「标题层级」段),字号相对正文 ≈1.40 倍。 */
-.side-work-title  { width: 24.5%; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* ★ 第 72 项:板块距 2.15 → 1.72em(为「视频零裁切」腾高度,与荣誉/教育标题同档) */
-.side-honor-title { width: 24.5%; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* ← ★ 板块距 */
-.side-edu-title   { width: 24.5%; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* ← ★ 板块距 */
+.side-work-title  { width: 51.94px; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* 24.5% × 212px 基准 */
+.side-honor-title { width: 51.94px; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* ← 同上 */
+.side-edu-title   { width: 51.94px; margin-top: 1.72em; aspect-ratio: 948 / 294; }  /* ← 同上 */
 
 /* ========== 侧栏正文:实时文本(2026-10-10 第 49 项)==========
    【改了什么】这 5 处原来是 4 张切图,字号烤在 PNG 里,「加大一号」改不了:
@@ -887,7 +955,7 @@ button {
         在这段 ~46px 的短线里整条都看不见;按同一支颜色另配「短距渐变」
         (两端 0.18 倍、中间满峰值 0.26)。 */
 .info-card--contact {
-  --side-fs: 5.4974cqw;          /* ⒜ 与 `.side-blocks > *` 同源同值 */
+  --side-fs: 11.6545px;          /* ⒜ 与 `.side-blocks > *` 同源同值(212px 基准) */
   font-size: var(--side-fs);
   background: none;              /* 撤掉容器:底/边/投影/圆角/毛玻璃全部去掉 */
   border: 0;
@@ -1127,7 +1195,7 @@ button {
      左右留白 = var(--gutter-x),与 .content__scroll 共用同一个值,
      保证 tab 左缘与下方信息流内容左缘严格同列(原来这里是 clamp(12px,2.8vw,40px),
      在 <1428px 视口会比内容左缘偏左最多 12px)。 */
-  padding: clamp(14px, 1.5vw, 20px) var(--gutter-x) clamp(18px, 2vw, 30px);
+  padding: clamp(14px, 1.5vw, 20px) var(--gutter-x) clamp(18px, 2vw, 30px) var(--gutter-left);
   background: transparent;
   /* 横向缩放时:tabs 容器支持横向滚动,保证所有 tab 始终可通过滑动访问,不被视口截断 */
   overflow-x: auto;
@@ -1478,7 +1546,7 @@ button {
   overflow-x: hidden;
   /* 顶部 padding 也跟着加一点:与 tab 区下方留白叠加,形成明确的"导航 / 内容"分界
      左右留白 = var(--gutter-x),与 .tabs 共用同一个值(左缘同列) */
-  padding: clamp(12px, 1.2vw, 18px) var(--gutter-x) 80px;
+  padding: clamp(12px, 1.2vw, 18px) var(--gutter-x) 80px var(--gutter-left);
   scroll-behavior: smooth;
 }
 .content__scroll::-webkit-scrollbar {
@@ -1504,6 +1572,7 @@ button {
   flex-direction: column;
   gap: var(--space-8); /* 模块间距(章节级) */
   scroll-margin-top: 80px;
+  container-type: inline-size; /* 供 .tl-label 以 cqw 保持切图原尺寸、只收紧与竖线的间距 */
 }
 
 /* 每行 = [左标签] [竖线] [右内容] */
@@ -1526,23 +1595,58 @@ button {
        即标签与竖线之间的呼吸位变大。
      若要进一步把文字左缘压到严格 384px,需要裁掉切图左侧的透明留白
      (data-*-v2.webp 左侧留白 361~1181px 不等),本次按最小改动未动切图。 */
+/* ★ 2026-12-25 横向间距统一:标签小字右缘 → 竖线 = --card-gap(22px),与卡片间距一致。
+   切图尺寸保持原有几何不变(等价于原来的 clamp(100,14cqw,200) - 16 后的 79.034%),
+   只是把原来多出来的 ~31px 列内空余与 16px padding 一并收成 22px。
+   --label-img-w 用 cqw 相对 .tl-layout 计算,任何视口下都与改前切图等大。 */
 .tl-label {
-  flex: 0 0 14%;
-  min-width: 100px;
-  max-width: 200px;
+  --label-img-w: calc((clamp(100px, 14cqw, 200px) - var(--space-4)) * 0.79034);
+  flex: 0 0 calc(var(--label-img-w) + var(--card-gap));
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start; /* 图片左对齐 = 与顶部 tab 左缘同列 */
-  padding: 0 var(--space-4) 0 0; /* 右侧与竖线间距 16px */
+  justify-content: flex-start;
+  padding: 0 var(--card-gap) 0 0; /* 右侧与竖线间距 = 卡片间距 */
 }
 /* 标签切图:原图 2900px 宽,右侧烘进了 608~622px 透明空白(约占 21%),
-   会把文字右缘与灰色竖线的间距撑大。已裁掉该透明空白另存 -v2.png(统一 2292px 宽),
-   这里用 79.034% (=2292/2900) 让字号/字重与原图完全一致,
-   右侧仅剩 tl-label 的 padding-right 留白 */
+   已裁掉该透明空白另存 -v2.png(统一 2292px 宽),79.034% (=2292/2900) 保持原字号/字重。 */
 .tl-label img {
-  width: 79.034%;
+  width: var(--label-img-w);
   height: auto;
   display: block;
+}
+
+/* 「1 BG荣誉」组合标签:独立切图「1」(data-1-digit.avif,480×195,由「10 年」的「1」裁出,
+   字形 x=204..238)+ 文本「BG荣誉」。整组与 data-*-v2.avif 的小字右缘对齐(x≈479/480),
+   数字与小字间距对齐原贴图规范(各参考行墨迹间距 16~21 单位,均值≈19):
+   ★ 2026-12-25:「BG荣誉」比原来少一个「级」字,为保持小字右缘仍对齐 480,
+   文本左缘被顶到 x≈308.5(「B」墨迹起笔),若「1」仍停在原 x=203..238,
+   数字到小字的墨迹间距会变成 71 单位(其他行仅 ~19)—— 明显偏大。
+   所以把切图整体右移 11.27%(=54.1/480,字形落到 x≈256..291),
+   墨迹间距回到 19.3 单位,同时小字右缘仍落在 478 —— 间距与右对齐两条规范同时满足。
+   文本参数实测对齐原贴图小字:墨迹高 47/480、纯白 alpha ≈ .60、
+   细体(PingFang SC 300);用 cqw 随标签宽度等比缩放。 */
+.tl-label__combo {
+  position: relative;
+  width: var(--label-img-w);
+  container-type: inline-size;
+}
+.tl-label__combo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translateX(11.27%);  /* 54.1/480:把「1」右移,数字→小字墨迹间距≈19.3 单位(参考行 19.4),且小字右缘仍对齐 478 */
+}
+.tl-label__small {
+  position: absolute;
+  left: 63.94%;          /* 小字墨迹右缘实测落在 478/480,与「3 亿营收」「5 项荣誉」等参考行同线 */
+  top: 14.6%;            /* 行盒顶部预留字形上留白,使墨迹顶对齐 y=34/195(实测与「亿营收」同高同线) */
+  font-family: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 10.7cqw;    /* 实测对齐原贴图小字墨迹高 22px(@dpr2),与「亿营收」同高 */
+  font-weight: 300;      /* 原贴图小字为细体,与「亿营收」笔画粗细一致 */
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .60);  /* 实测亮度对齐原贴图小字(原图主体 alpha ≈ .60) */
 }
 
 /* --- 竖线:每个模块独立的左侧竖线 ---
@@ -1579,10 +1683,10 @@ button {
 .tl-content {
   flex: 1;
   min-width: 0;
-  padding: 0 0 0 var(--space-4);
+  padding: 0 0 0 var(--card-gap); /* 竖线 → 右侧文本 = 卡片间距 */
   /* overflow visible 让 module-group 内绝对定位的组标题能延伸到左侧栏区域 */
   overflow: visible;
-  max-width: calc(clamp(38px, 6vw, 70px) * 10.411 + 192px + var(--space-4));
+  max-width: calc(clamp(38px, 6vw, 70px) * 10.411 + 192px + var(--card-gap));
 }
 
 /* --- 占位模块(未提供切图的行) --- */
@@ -3253,6 +3357,7 @@ button {
   /* 版心留白同步收窄:tab 与信息流共用同一个值,保持左缘同列 */
   :root {
     --gutter-x: 16px;
+    --gutter-left: 16px;
   }
   .app {
     flex-direction: column;
@@ -3322,6 +3427,7 @@ button {
   }
   /* 两列时间轴:移动端缩小左列,卡片更小 */
   .tl-label {
+    --label-img-w: 79.034%;
     flex: 0 0 80px;
     min-width: 70px;
     padding: 12px 10px 12px 0;
@@ -4264,6 +4370,7 @@ button {
     display: contents; /* 手机端让位:所有子元素直接参与 .sidebar 顶栏的 flex 布局 */
     background-image: none;
   }
+  .sidebar__canvas::before { display: none; } /* 手机端顶栏无视频背面渐变 */
   .sidebar.is-open { overflow: visible; }
   .sidebar__avatar {
     width: 52px;

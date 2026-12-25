@@ -386,7 +386,7 @@
     const canvas = sb && sb.querySelector(".sidebar__canvas");
     if (!sb || !canvas) return;
 
-    const BASE_W = 260; // 与 CSS --side-base-w 一致
+    const BASE_W = 326; // 与 CSS --side-base-w 一致(260px 视频 + 左右各 33px)
     // ≤560px(真手机竖屏)才切换为紧凑顶栏;以上保持左固定 + 右自适应两栏
     const isMobile = () => window.matchMedia("(max-width: 560px)").matches;
     let baseH = 0;
