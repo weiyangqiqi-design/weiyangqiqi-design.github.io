@@ -703,12 +703,23 @@
     const cards = Array.from(strip.querySelectorAll(".module-card"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    const labels = {
+      "modal-cifa": "AI搜索",
+      "modal-ai": "AI陪伴",
+      "modal-ai-huanzhuang": "AIGC",
+      "modal-skin-agent": "Agent",
+      "modal-yuanbao-dist": "AI分发",
+      "modal-agent-dist": "Agent分发",
+      "modal-skin-redeem": "Demo"
+    };
+
     cards.forEach(card => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "project-thumb";
       button.title = card.querySelector("h3").textContent;
-      button.setAttribute("aria-label", "定位到" + button.title);
+      const labelText = labels[card.dataset.modal] || button.title;
+      button.setAttribute("aria-label", "定位到 " + labelText);
       button.setAttribute("aria-controls", strip.id);
       const video = card.querySelector("video");
       const sources = video ? [video.poster] :
@@ -720,6 +731,11 @@
         image.draggable = false;
         button.appendChild(image);
       });
+      const label = document.createElement("span");
+      label.className = "project-thumb__label";
+      label.textContent = labelText;
+      button.appendChild(label);
+
       button.addEventListener("click", () => {
         strip.scrollTo({
           left: card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2,

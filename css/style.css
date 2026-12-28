@@ -4628,7 +4628,7 @@ button {
   height: 100%;
   object-fit: cover;
 }
-.project-thumb img:not(:only-child) {
+.project-thumb img:not(:only-of-type) {
   width: 52%;
   height: 72%;
   top: 14%;
@@ -4636,6 +4636,18 @@ button {
 }
 .project-thumb img:nth-child(2) { left: 48%; }
 .project-thumb img:nth-child(3) { left: 24%; top: 25%; }
+.project-thumb__label {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px 0;
+  background: #090910d9;
+  color: #fff;
+  font-size: clamp(9px, 1vw, 11px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
 .project-thumb:hover,
 .project-thumb:focus-visible {
   opacity: 1;
@@ -4644,7 +4656,17 @@ button {
   outline-offset: 1px;
 }
 @media (max-width: 560px) {
+  .company-projects__heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .company-projects__nav { margin-left: 0; }
   .project-thumb { min-height: 32px; }
+  .project-thumb__label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .company-projects__strip {
