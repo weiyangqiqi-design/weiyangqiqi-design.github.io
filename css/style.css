@@ -4409,6 +4409,8 @@ button {
     text-overflow: ellipsis;
   }
   .sidebar__toggle {
+    position: relative;
+    z-index: 56;
     display: inline-flex;
     align-items: center;
     gap: 6px;

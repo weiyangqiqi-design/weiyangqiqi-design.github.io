@@ -8,46 +8,35 @@
 (function () {
   "use strict";
 
-  /* ============ 人像视频 + 卡片 banner 视频:自动播放 + 循环兜底 ============ */
-  // loop 属性理论上足够,但部分浏览器/内嵌预览会忽略,这里加 JS 双保险:
-  // 1) ended 时强制重头播放  2) 自动播放被拦截时,首次交互后补播
+  /* 首屏先显示头像封面，桌面加载完成后播放，手机展开简介时播放。 */
   (function initAvatarVideo() {
-    /* ★ 2026-11-04 加载效率复核修复:
-       卡片 banner 视频由 index.html 末尾的 IntersectionObserver 懒播放负责
-       (preload="none" + poster,进入视口才 play(),离开视口 pause())。
-       这里原先连 .module-card__img video 一起无条件 play(),等于首屏就把
-       9 个 mp4 全部拉下来(实测约 2.0MB),让 preload="none" 与懒播形同虚设;
-       而且每个视频都挂了 pointerdown/keydown 补播监听,首次交互又会全量触发。
-       只保留左侧头像视频立即自动播放(主视觉,有意设计),其余交给懒播。 */
-    const videos = document.querySelectorAll(".sidebar__avatar video");
-    if (!videos.length) return;
-    videos.forEach((v) => {
-      v.muted = true;          // 自动播放硬性前提
-      v.loop = true;           // 再次确保 loop 打开
-      v.setAttribute("playsinline", "");
+    const video = document.querySelector(".sidebar__avatar video[data-src]");
+    const sidebar = document.querySelector(".sidebar");
+    if (!video || !sidebar) return;
 
-      const tryPlay = () => {
-        const p = v.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      };
-
-      // 播放结束兜底:即便 loop 被忽略也强制回到起点重播
-      v.addEventListener("ended", () => {
-        v.currentTime = 0;
-        tryPlay();
-      });
-
-      // 自动播放被策略拦截时,监听首次用户交互补播
-      const resume = () => {
-        tryPlay();
-        window.removeEventListener("pointerdown", resume);
-        window.removeEventListener("keydown", resume);
-      };
-      window.addEventListener("pointerdown", resume, { once: true });
-      window.addEventListener("keydown", resume, { once: true });
-
-      tryPlay();
-    });
+    const compact = window.matchMedia("(max-width: 560px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function syncPlayback() {
+      const ready = document.readyState === "complete";
+      const visible = !document.hidden && (!compact.matches || sidebar.classList.contains("is-open"));
+      if (!ready || !visible || reducedMotion.matches) {
+        video.pause();
+        return;
+      }
+      if (!video.getAttribute("src")) video.src = video.dataset.src;
+      if (video.paused) {
+        const play = video.play();
+        if (play) play.catch(() => {});
+      }
+    }
+    window.addEventListener("load", syncPlayback, { once: true });
+    document.addEventListener("visibilitychange", syncPlayback);
+    window.addEventListener("pointerdown", syncPlayback, { once: true });
+    window.addEventListener("keydown", syncPlayback, { once: true });
+    compact.addEventListener("change", syncPlayback);
+    reducedMotion.addEventListener("change", syncPlayback);
+    new MutationObserver(syncPlayback).observe(sidebar, { attributes: true, attributeFilter: ["class"] });
+    syncPlayback();
   })();
 
   /* ============ Tab 锚点定位 ============ */

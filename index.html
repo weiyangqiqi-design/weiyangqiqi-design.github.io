@@ -38,7 +38,7 @@
         U+FEFF, U+FFFD;
     }
   </style>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261228" />
   <link rel="stylesheet" href="css/motion-extras.css" />
   <style>
 /* 仅调节项目封面，视频与首帧共用同一色彩映射。 */
@@ -86,8 +86,8 @@
       <div class="sidebar__canvas">
       <div class="sidebar__avatar">
         <video
-          src="assets/avatar-video.mp4"
-          autoplay
+          data-src="assets/avatar-video.mp4"
+          preload="none"
           muted
           loop
           playsinline
@@ -109,7 +109,7 @@
       <div class="side-blocks" id="side-detail">
         <img class="side-about-title" src="assets/side-about-title.avif" alt="ABOUT ME" />
         <!-- 名字块仍是切图(从 side-about-text-v2.webp 裁出上半段);下半段简介改为实时文本 -->
-        <img class="side-name" src="assets/side-name-ai-interaction.png" alt="刘佶松 / 腾讯D9产品设计 · AI商业化交互设计" />
+        <img class="side-name" src="assets/side-name-ai-interaction.webp" alt="刘佶松 / 腾讯D9产品设计 · AI商业化交互设计" />
         
         <p class="side-bio">资深产品设计，<span class="side-nowrap">非常有产品 sense</span>。<span class="side-nowrap">B端</span>工具设计经验、复杂工具设计经验、商业化平台搭建和玩法设计经验。擅长用户研究和数据分析；擅长<span class="side-nowrap">0-1</span>系统化设计；善于洞察增长&amp;变现创新机会点；对用户体验品质敏感，对创新体验保持好奇。具备 <span class="side-nowrap">vibe coding</span> 能力，可以 <span class="side-nowrap">PDE 全链路设计</span>。</p>
         <!-- 第 70 项:原「简介 → 工作经历」之间的横向分隔线(品牌紫渐隐)已按用户要求移除。
@@ -869,7 +869,7 @@
         <!-- Tab 2: AI陪伴二期 -->
         <div class="detail-modal__content detail-modal__tabpanel" id="ai-p2" role="tabpanel" hidden>
           <div class="detail-modal__slides" data-pager="true" data-src="AI陪伴-二期.deck">
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-p2/slide-01-integrated.png" alt="AI陪伴二期 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-p2/slide-01-integrated.webp" alt="AI陪伴二期 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-p2/slide-02.avif" alt="AI陪伴二期 第2页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-p2/slide-03.avif" alt="AI陪伴二期 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-p2/slide-04.avif" alt="AI陪伴二期 第4页" loading="lazy" width="1280" height="720" decoding="async"></div>
@@ -897,7 +897,7 @@
         <!-- Tab 3: AI陪伴竞品分析 -->
         <div class="detail-modal__content detail-modal__tabpanel" id="ai-comp" role="tabpanel" hidden>
           <div class="detail-modal__slides" data-pager="true" data-src="Q3AI陪伴竞品分享（松子）.deck">
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-comp/slide-01-integrated.png" alt="AI陪伴竞品分析 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-comp/slide-01-integrated.webp" alt="AI陪伴竞品分析 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-comp/slide-02.avif" alt="AI陪伴竞品分析 第2页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-comp/slide-03.avif" alt="AI陪伴竞品分析 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-comp/slide-04.avif" alt="AI陪伴竞品分析 第4页" loading="lazy" width="1280" height="720" decoding="async"></div>
@@ -1020,7 +1020,7 @@
           <div class="detail-modal__slides" data-pager="true" data-src="装扮活动.pdf">
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-01.avif" alt="CNY 装扮活动 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-02.avif" alt="CNY 装扮活动 第2页" loading="lazy" width="1280" height="720" decoding="async"></div>
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-03-integrated.png" alt="CNY 装扮活动 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-03-integrated.webp" alt="CNY 装扮活动 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-04.avif" alt="CNY 装扮活动 第4页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-05.avif" alt="CNY 装扮活动 第5页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-zhuangban/slide-06.avif" alt="CNY 装扮活动 第6页" loading="lazy" width="1280" height="720" decoding="async"></div>
@@ -1052,9 +1052,9 @@
 
           <!-- 幻灯片:9 页 16:9,源文件《AI换装.pdf》 -->
           <div class="detail-modal__slides" data-pager="true" data-src="AI换装.pdf">
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-01-integrated.png" alt="AI 换装 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-01-integrated.webp" alt="AI 换装 第1页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-02.avif" alt="AI 换装 第2页" loading="lazy" width="1280" height="720" decoding="async"></div>
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-03-integrated.png" alt="AI 换装 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-03-integrated.webp" alt="AI 换装 第3页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-04.avif" alt="AI 换装 第4页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-05.avif" alt="AI 换装 第5页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-ai-huanzhuang/slide-06.avif" alt="AI 换装 第6页" loading="lazy" width="1280" height="720" decoding="async"></div>
@@ -1171,7 +1171,7 @@
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-skin-editor/slide-06.avif" alt="皮肤编辑器 第6页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-skin-editor/slide-07.avif" alt="皮肤编辑器 第7页" loading="lazy" width="1280" height="720" decoding="async"></div>
             <div class="slide-item"><img class="slide-full" data-src="assets/modal-skin-editor/slide-08.avif" alt="皮肤编辑器 第8页" loading="lazy" width="1280" height="720" decoding="async"></div>
-            <div class="slide-item"><img class="slide-full" data-src="assets/modal-skin-editor/slide-09-integrated.png" alt="皮肤编辑器第9页，项目节奏：可行性调研（设计调研 &amp; 设计输出）、跑通主流程、安卓端皮肤上线、iOS端皮肤上线" loading="lazy" width="1280" height="720" decoding="async"></div>
+            <div class="slide-item"><img class="slide-full" data-src="assets/modal-skin-editor/slide-09-integrated.webp" alt="皮肤编辑器第9页，项目节奏：可行性调研（设计调研 &amp; 设计输出）、跑通主流程、安卓端皮肤上线、iOS端皮肤上线" loading="lazy" width="1280" height="720" decoding="async"></div>
           </div>
         </div>
       </div>
@@ -1690,7 +1690,7 @@
     <div class="lightbox__thumbs" role="tablist" aria-label="缩略图导航"></div>
   </div>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261228"></script>
   <!-- ===== LiquidGlass 折射玻璃本体:已按最新设计**下线** =====
        选中态改为「胶囊导航原子组件」的实心深紫胶囊(纯 CSS,参数在
        css/style.css 的 .tab-drop 上:--drop-h/s/l、--drop-glow、--drop-text-active),
@@ -1717,7 +1717,7 @@
   var safePlay = function(v){ var p = v.play(); if (p && p.catch) p.catch(function(){}); };
   var safePause = function(v){ try { v.pause(); } catch(_){} };
 
-  /* 视频和动画 WebP 按视口播放，离屏及弹层打开时暂停。 */
+  /* 视频按视口播放。欧拉卡片在悬停或聚焦时加载动图。 */
   var cardMedia = document.querySelectorAll('.module-card__img video, img[data-motion-src]');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var visibleMedia = new Set();
@@ -1726,17 +1726,26 @@
     var active = armed && !document.hidden &&
       !document.querySelector('.detail-modal.is-open, .lightbox.is-open');
     forEach(cardMedia, function(media) {
-      var play = active && visibleMedia.has(media);
+      var play = active && !reducedMotion.matches && visibleMedia.has(media);
       if (media.tagName === 'VIDEO') {
         if (play && media.paused) safePlay(media);
         else if (!play && !media.paused) safePause(media);
       } else {
-        var next = play && !reducedMotion.matches ? media.dataset.motionSrc :
+        var card = media.closest('.module-card');
+        var preview = play && card.matches(':hover, :focus-within');
+        var next = preview ? media.dataset.motionSrc :
           media.dataset.motionSrc.replace('.webp', '-poster.webp');
         if (media.getAttribute('src') !== next) media.src = next;
       }
     });
   }
+  forEach(document.querySelectorAll('img[data-motion-src]'), function(media) {
+    var card = media.closest('.module-card');
+    card.addEventListener('pointerenter', syncCardMedia);
+    card.addEventListener('pointerleave', syncCardMedia);
+    card.addEventListener('focusin', syncCardMedia);
+    card.addEventListener('focusout', function() { requestAnimationFrame(syncCardMedia); });
+  });
   if ('IntersectionObserver' in window) {
     var cardIO = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
